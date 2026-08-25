@@ -35,11 +35,21 @@ function Sleeve({ project, index }) {
       onClick={() => window.open(project.live, '_blank', 'noopener')}
     >
       <boxGeometry args={[SLEEVE, SLEEVE, 0.015]} />
+      {/* printed-art materials need color:white with the map (r3f leaves the base
+          color black otherwise) + a low self-lit pass so art reads under the sun */}
       <meshStandardMaterial
         roughness={0.55}
-        emissive={hovered ? '#ffb45e' : '#000000'}
-        emissiveIntensity={hovered ? 0.15 : 0}
-        {...(tex ? { map: tex } : { color: FALLBACKS[index % FALLBACKS.length] })}
+        {...(tex
+          ? {
+              map: tex, color: '#ffffff',
+              emissiveMap: tex, emissive: '#ffffff',
+              emissiveIntensity: hovered ? 0.5 : 0.22,
+            }
+          : {
+              color: FALLBACKS[index % FALLBACKS.length],
+              emissive: hovered ? '#ffb45e' : '#000000',
+              emissiveIntensity: hovered ? 0.15 : 0,
+            })}
       />
     </mesh>
   )
@@ -53,7 +63,11 @@ export default function VinylWall() {
       {/* poster above the column of sleeves */}
       <mesh position={[0.65, 0.15, 0]}>
         <planeGeometry args={[0.5, 0.7]} />
-        <meshStandardMaterial {...(poster ? { map: poster } : { color: PALETTE.accent })} />
+        <meshStandardMaterial
+          {...(poster
+            ? { map: poster, color: '#ffffff', emissiveMap: poster, emissive: '#ffffff', emissiveIntensity: 0.2 }
+            : { color: PALETTE.accent })}
+        />
       </mesh>
       <group position={[0, 0.35, 0]}>
         {projects.map((p, i) => (

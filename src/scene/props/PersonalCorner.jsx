@@ -14,7 +14,11 @@ export default function PersonalCorner() {
         </mesh>
         <mesh position={[0, 0, 0.008]}>
           <planeGeometry args={[0.13, 0.1]} />
-          <meshStandardMaterial {...(dog ? { map: dog } : { color: '#c9873f' })} />
+          <meshStandardMaterial
+            {...(dog
+              ? { map: dog, color: '#ffffff', emissiveMap: dog, emissive: '#ffffff', emissiveIntensity: 0.18 }
+              : { color: '#c9873f' })}
+          />
         </mesh>
       </group>
 

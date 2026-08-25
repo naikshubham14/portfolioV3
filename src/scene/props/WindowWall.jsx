@@ -41,12 +41,16 @@ export default function WindowWall() {
       {/* framed patent certificate */}
       <group position={[ANCHORS.patent[0], ANCHORS.patent[1], ANCHORS.patent[2] + 0.02]}>
         <mesh>
-          <boxGeometry args={[0.42, 0.32, 0.02]} />
+          <boxGeometry args={[0.32, 0.42, 0.02]} />
           <meshStandardMaterial color={PALETTE.desk} />
         </mesh>
         <mesh position={[0, 0, 0.015]}>
-          <planeGeometry args={[0.36, 0.26]} />
-          <meshStandardMaterial {...(patent ? { map: patent } : { color: PALETTE.cream })} />
+          <planeGeometry args={[0.26, 0.36]} />
+          <meshStandardMaterial
+            {...(patent
+              ? { map: patent, color: '#ffffff', emissiveMap: patent, emissive: '#ffffff', emissiveIntensity: 0.18 }
+              : { color: PALETTE.cream })}
+          />
         </mesh>
       </group>
 
