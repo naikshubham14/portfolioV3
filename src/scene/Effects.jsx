@@ -14,7 +14,7 @@ export default function Effects({ lite = false }) {
   return (
     <EffectComposer>
       <Bloom mipmapBlur intensity={0.55} luminanceThreshold={0.85} />
-      <Noise opacity={0.055} />
+      <Noise premultiply opacity={0.25} />
       <Vignette darkness={0.85} offset={0.25} />
     </EffectComposer>
   )

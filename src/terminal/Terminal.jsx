@@ -14,7 +14,7 @@ export default function Terminal({ onAsk }) {
   const endRef = useRef(null)
   const inputRef = useRef(null)
 
-  useEffect(() => endRef.current?.scrollIntoView({ block: 'end' }), [lines])
+  useEffect(() => { endRef.current?.scrollIntoView({ block: 'end' }) }, [lines])
 
   useEffect(() => {
     if (!busy && !('ontouchstart' in window)) inputRef.current?.focus()

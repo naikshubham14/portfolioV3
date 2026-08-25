@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { useProgress } from '@react-three/drei'
+import { useProgress, Preload, Environment } from '@react-three/drei'
 import CameraRig from './CameraRig'
 import Effects from './Effects'
 import Room from './Room'
@@ -49,9 +49,13 @@ export default function WorkstationScene() {
             position={[ANCHORS.monitor[0], ANCHORS.monitor[1], ANCHORS.monitor[2] + 0.35]} />
           <Suspense fallback={null}>
             <Room />
+            {/* ponytail: CDN preset; swap to a local .hdr file before launch if offline-robustness matters */}
+            <Environment preset="sunset" background={false} environmentIntensity={0.4} />
           </Suspense>
           <CameraRig />
           <Effects lite={isMobile} />
+          {/* compile all shaders/upload textures during the loader, not mid-scroll */}
+          <Preload all />
         </Canvas>
       </div>
     </>
