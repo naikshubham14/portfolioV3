@@ -26,6 +26,7 @@ export default function TerminalOverlay({ onAsk = offlineAsk }) {
     <div
       role="dialog"
       aria-label="ask-shubham terminal"
+      aria-hidden={!visible}
       onKeyDown={(e) => { if (e.key === 'Escape') exit() }}
       className={`fixed inset-0 z-20 flex items-center justify-center bg-[#0d0916]/85 backdrop-blur transition-opacity duration-700 ${
         visible ? 'opacity-100' : 'pointer-events-none opacity-0'
