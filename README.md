@@ -1,16 +1,49 @@
-# React + Vite
+# Workstation
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A portfolio as one continuous 3D scene: a workstation at golden hour. Scroll
+drives the camera through 7 chapters, each anchored to a desk object (window,
+patent frame, vinyl-record wall of projects, monitor, etc.). The finale is
+`ask-shubham`, a terminal wired to an LLM that answers questions about me.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React 19 + Vite
+- Three.js, `@react-three/fiber`, `@react-three/drei`, `@react-three/postprocessing`
+- framer-motion (DOM chapter overlay), Tailwind 4
+- Cloudflare Workers + Claude Haiku (`ask-shubham` proxy)
+- Vitest
 
-## React Compiler
+## Commands
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm run dev      # local dev server
+npm test         # vitest
+npm run build    # production build -> dist/
+npm run preview  # serve the production build locally
+```
 
-## Expanding the ESLint configuration
+## Worker deploy (`ask-shubham`)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+cd worker
+npx wrangler login
+npx wrangler kv namespace create RATE   # paste the printed id into worker/wrangler.toml
+npx wrangler secret put ANTHROPIC_API_KEY
+npx wrangler deploy                     # prints the deployed URL
+```
+
+Set a **hard spend limit** on that API key's workspace in the Anthropic
+Console. Then put the deployed URL in `.env.local` at the repo root:
+
+```
+VITE_CHAT_URL=https://ask-shubham.<account>.workers.dev
+```
+
+Without `VITE_CHAT_URL` set, the terminal falls back to an offline message
+instead of erroring.
+
+## Assets
+
+- `public/assets/media/README.md` — manifest of generated images/textures the
+  scene expects (falls back to flat colors if missing).
+- `CREDITS.md` — licenses for any 3D models under `public/assets/models/`.

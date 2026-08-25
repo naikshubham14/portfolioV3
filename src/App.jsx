@@ -1,28 +1,29 @@
-import Navbar from './components/Navbar/Navbar'
-import Hero from './components/Hero/Hero'
-import About from './components/About/About'
-import Experience from './components/Experience/Experience'
-import Projects from './components/Projects/Projects'
-import Skills from './components/Skills/Skills'
-import Contact from './components/Contact/Contact'
-import ScrollProgress from './components/ScrollProgress/ScrollProgress'
-import CursorGlow from './components/CursorGlow/CursorGlow'
-import useScrollAnimation from './hooks/useScrollAnimation'
+import { useLayoutEffect } from 'react'
+import WorkstationScene from './scene/WorkstationScene'
+import Overlay from './overlay/Overlay'
+import TerminalOverlay from './terminal/TerminalOverlay'
+import { ask } from './terminal/chatClient'
+import { bindScroll } from './scene/scrollState'
+
+function webglSupported() {
+  try {
+    const c = document.createElement('canvas')
+    return !!(c.getContext('webgl2') || c.getContext('webgl'))
+  } catch {
+    return false
+  }
+}
+
+const hasWebGL = webglSupported()
 
 export default function App() {
-  useScrollAnimation()
-
+  useLayoutEffect(() => bindScroll(), [])
   return (
-    <main style={{ position: 'relative' }}>
-      <ScrollProgress />
-      <CursorGlow />
-      <Navbar />
-      <Hero />
-      <About />
-      <Experience />
-      <Projects />
-      <Skills />
-      <Contact />
-    </main>
+    <>
+      {/* no WebGL → the DOM overlay carries the whole site on the CSS dusk gradient */}
+      {hasWebGL && <WorkstationScene />}
+      <Overlay />
+      <TerminalOverlay onAsk={ask} />
+    </>
   )
 }
