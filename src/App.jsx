@@ -5,11 +5,23 @@ import TerminalOverlay from './terminal/TerminalOverlay'
 import { ask } from './terminal/chatClient'
 import { bindScroll } from './scene/scrollState'
 
+function webglSupported() {
+  try {
+    const c = document.createElement('canvas')
+    return !!(c.getContext('webgl2') || c.getContext('webgl'))
+  } catch {
+    return false
+  }
+}
+
+const hasWebGL = webglSupported()
+
 export default function App() {
   useLayoutEffect(() => bindScroll(), [])
   return (
     <>
-      <WorkstationScene />
+      {/* no WebGL → the DOM overlay carries the whole site on the CSS dusk gradient */}
+      {hasWebGL && <WorkstationScene />}
       <Overlay />
       <TerminalOverlay onAsk={ask} />
     </>
