@@ -1,16 +1,22 @@
 import { PALETTE } from './layout'
+import DeskRig from './props/DeskRig'
+import WindowWall from './props/WindowWall'
+import VinylWall from './props/VinylWall'
+import Bookshelf from './props/Bookshelf'
+import PersonalCorner from './props/PersonalCorner'
 
 export default function Room() {
   return (
     <group>
       <mesh rotation-x={-Math.PI / 2} receiveShadow>
-        <planeGeometry args={[10, 10]} />
-        <meshStandardMaterial color={PALETTE.floor} />
+        <planeGeometry args={[12, 12]} />
+        <meshStandardMaterial color={PALETTE.floor} roughness={0.9} />
       </mesh>
-      <mesh position={[0, 0.9, -0.4]} castShadow>
-        <boxGeometry args={[1.6, 0.3, 0.4]} />
-        <meshStandardMaterial color={PALETTE.desk} />
-      </mesh>
+      <DeskRig />
+      <WindowWall />
+      <VinylWall />
+      <Bookshelf />
+      <PersonalCorner />
     </group>
   )
 }
