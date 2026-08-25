@@ -75,6 +75,7 @@ export default function Terminal({ onAsk }) {
           autoFocus={!('ontouchstart' in window)}
           disabled={busy}
           aria-label="ask about Shubham"
+          maxLength={2000}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={busy ? 'thinking…' : 'ask about my work, projects, skills…'}
