@@ -9,7 +9,7 @@ function Prop({ name, children, ...props }) {
   return <Gltf src={MODELS[name]} castShadow receiveShadow {...props} />
 }
 
-function Screen({ url, size, emissiveColor = PALETTE.screen, intensity = 0.9 }) {
+function Screen({ url, size, emissiveColor = PALETTE.screen, intensity = 0.55 }) {
   const tex = useOptionalTexture(url)
   return (
     <mesh>
@@ -17,6 +17,7 @@ function Screen({ url, size, emissiveColor = PALETTE.screen, intensity = 0.9 }) 
       <meshStandardMaterial
         color="#000000"
         emissive="#ffffff"
+        // kept below the bloom threshold (0.85) so screen content stays readable
         emissiveIntensity={intensity}
         {...(tex ? { emissiveMap: tex } : { emissive: emissiveColor })}
       />
