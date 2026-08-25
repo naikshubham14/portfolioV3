@@ -39,7 +39,12 @@ export default function Terminal({ onAsk }) {
         }),
       )
     } catch (err) {
-      setLines((l) => [...l.slice(0, -1), { who: 'sys', text: err.message }])
+      setLines((l) => {
+        const next = [...l]
+        // drop the pending proxy line only if nothing streamed into it
+        if (next.at(-1)?.who === 'proxy' && next.at(-1).text === '') next.pop()
+        return [...next, { who: 'sys', text: err.message }]
+      })
     }
     setBusy(false)
   }
@@ -61,7 +66,9 @@ export default function Terminal({ onAsk }) {
       <form onSubmit={submit} className="mt-3 flex items-center gap-2 border-t border-[var(--cream)]/15 pt-3">
         <span className="text-[var(--amber)]">❯</span>
         <input
-          autoFocus
+          autoFocus={!('ontouchstart' in window)}
+          disabled={busy}
+          aria-label="ask about Shubham"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={busy ? 'thinking…' : 'ask about my work, projects, skills…'}
