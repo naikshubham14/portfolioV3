@@ -1502,6 +1502,10 @@ npx wrangler secret put ANTHROPIC_API_KEY
 # paste the Anthropic API key when prompted
 ```
 
+Also set a **hard spend limit in the Anthropic Console** for this key's workspace —
+the per-IP rate limit bounds one IP, but the Console limit is the real ceiling
+against multi-IP abuse of a public endpoint.
+
 - [ ] **Step 8: Smoke-test locally**
 
 ```bash
