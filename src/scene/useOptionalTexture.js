@@ -12,6 +12,7 @@ export default function useOptionalTexture(url) {
       (t) => {
         t.colorSpace = THREE.SRGBColorSpace
         if (live) setTex(t)
+        else t.dispose()
       },
       undefined,
       () => {}, // missing file → keep fallback color

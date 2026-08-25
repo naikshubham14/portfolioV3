@@ -58,7 +58,7 @@ export default function WindowWall() {
         </mesh>
         <mesh position={[0, 0.42, 0.06]} rotation-x={0.5}>
           <coneGeometry args={[0.09, 0.12, 20, 1, true]} />
-          <meshStandardMaterial color={PALETTE.accent} side={2}
+          <meshStandardMaterial color={PALETTE.accent} side={2} /* DoubleSide */
             emissive={PALETTE.lamp} emissiveIntensity={0.6} />
         </mesh>
       </group>

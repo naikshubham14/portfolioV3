@@ -5,7 +5,7 @@ export const ANCHORS = {
   personal:  [-0.95, 0.9, -0.3],   // dog photo / plant / coffee cluster
   patent:    [1.9, 1.7, -1.62],    // framed cert on back wall
   vinyls:    [-2.48, 1.6, -0.2],   // left wall
-  bookshelf: [-2.48, 1.15, 1.4],   // left wall, nearer the viewer
+  bookshelf: [-2.48, 1.3, 1.4],   // left wall, nearer the viewer
   window:    [0.9, 1.7, -1.64],
   lamp:      [-1.55, 0.78, -0.6],
 }
