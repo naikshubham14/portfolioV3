@@ -1,3 +1,7 @@
+import { useRef, useState } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { useCursor } from '@react-three/drei'
+import * as THREE from 'three'
 import { ANCHORS, PALETTE } from '../layout'
 import { projects } from '../../data/content'
 import useOptionalTexture from '../useOptionalTexture'
@@ -12,11 +16,29 @@ export function slugOf(p) {
 
 function Sleeve({ project, index }) {
   const tex = useOptionalTexture(`/assets/media/vinyl-${slugOf(project)}.png`)
+  const ref = useRef()
+  const [hovered, setHovered] = useState(false)
+  useCursor(hovered)
+
+  useFrame((_, dt) => {
+    // sleeve slides off the wall toward the camera on hover
+    ref.current.position.z = THREE.MathUtils.damp(
+      ref.current.position.z, hovered ? 0.16 : 0, 6, dt)
+  })
+
   return (
-    <mesh position={[0, -index * (SLEEVE + 0.12), 0]}>
+    <mesh
+      ref={ref}
+      position={[0, -index * (SLEEVE + 0.12), 0]}
+      onPointerOver={(e) => { e.stopPropagation(); setHovered(true) }}
+      onPointerOut={() => setHovered(false)}
+      onClick={() => window.open(project.live, '_blank', 'noopener')}
+    >
       <boxGeometry args={[SLEEVE, SLEEVE, 0.015]} />
       <meshStandardMaterial
         roughness={0.55}
+        emissive={hovered ? '#ffb45e' : '#000000'}
+        emissiveIntensity={hovered ? 0.15 : 0}
         {...(tex ? { map: tex } : { color: FALLBACKS[index % FALLBACKS.length] })}
       />
     </mesh>
