@@ -10,13 +10,14 @@ const CORS = {
 
 const HOURLY_LIMIT = 30
 
-function validMessages(messages) {
+export function validMessages(messages) {
   return (
     Array.isArray(messages) &&
     messages.length > 0 &&
-    messages.length <= 40 &&
+    messages.length <= 16 &&
     messages.every(
       (m) =>
+        typeof m === 'object' && m !== null &&
         ['user', 'assistant'].includes(m.role) &&
         typeof m.content === 'string' &&
         m.content.length <= 2000,
@@ -29,8 +30,10 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { headers: CORS })
     if (request.method !== 'POST') return new Response('not found', { status: 404, headers: CORS })
 
-    // ponytail: KV read-then-write isn't atomic — coarse limiting is fine for
-    // a portfolio; switch to Durable Objects if abuse ever shows up.
+    // ponytail: KV read-then-write isn't atomic and the TTL refreshes per accepted
+    // request, so this is a burst-of-30-then-~1h-lockout gate, not a rolling window —
+    // fine for a portfolio; Durable Objects if abuse ever shows up. The real spend
+    // ceiling is a hard limit set in the Anthropic Console.
     const ip = request.headers.get('cf-connecting-ip') ?? 'unknown'
     const key = `rl:${ip}`
     const count = Number((await env.RATE.get(key)) ?? 0)
@@ -49,7 +52,7 @@ export default {
     const stream = client.messages.stream({
       model: 'claude-haiku-4-5',
       max_tokens: 512, // cost cap for a public endpoint
-      system: buildSystemPrompt(profile),
+      system: [{ type: 'text', text: buildSystemPrompt(profile), cache_control: { type: 'ephemeral' } }],
       messages,
     })
 
@@ -62,10 +65,14 @@ export default {
               controller.enqueue(encoder.encode(event.delta.text))
             }
           }
-        } catch {
+        } catch (err) {
+          console.error('anthropic stream error', err) // ops visibility; client still gets friendly text
           controller.enqueue(encoder.encode('\n[proxy hiccup — ask again]'))
         }
         controller.close()
+      },
+      cancel() {
+        stream.controller.abort() // visitor closed the tab — stop paying for the generation
       },
     })
     return new Response(body, {
