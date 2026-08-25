@@ -1,6 +1,13 @@
-import { Sparkles } from '@react-three/drei'
+import { Gltf, Sparkles } from '@react-three/drei'
 import { ANCHORS, PALETTE } from '../layout'
+import { MODELS } from '../models'
 import useOptionalTexture from '../useOptionalTexture'
+
+// Renders a curated GLB when registered in models.js, else the blockout children.
+function Prop({ name, children, ...props }) {
+  if (!MODELS[name]) return <group {...props}>{children}</group>
+  return <Gltf src={MODELS[name]} castShadow receiveShadow {...props} />
+}
 
 function Screen({ url, size, emissiveColor = PALETTE.screen, intensity = 0.9 }) {
   const tex = useOptionalTexture(url)
@@ -66,10 +73,12 @@ export default function DeskRig() {
       </group>
 
       {/* keyboard + deck mat */}
-      <mesh position={[0, 0.79, 0.02]}>
-        <boxGeometry args={[0.42, 0.02, 0.15]} />
-        <meshStandardMaterial color={PALETTE.plastic} roughness={0.5} />
-      </mesh>
+      <Prop name="keyboard" position={[0, 0.79, 0.02]}>
+        <mesh>
+          <boxGeometry args={[0.42, 0.02, 0.15]} />
+          <meshStandardMaterial color={PALETTE.plastic} roughness={0.5} />
+        </mesh>
+      </Prop>
       {/* mouse */}
       <mesh position={[0.32, 0.79, 0.05]} scale={[1, 0.5, 1.5]}>
         <sphereGeometry args={[0.035]} />
