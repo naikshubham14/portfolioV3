@@ -1,28 +1,14 @@
-import Navbar from './components/Navbar/Navbar'
-import Hero from './components/Hero/Hero'
-import About from './components/About/About'
-import Experience from './components/Experience/Experience'
-import Projects from './components/Projects/Projects'
-import Skills from './components/Skills/Skills'
-import Contact from './components/Contact/Contact'
-import ScrollProgress from './components/ScrollProgress/ScrollProgress'
-import CursorGlow from './components/CursorGlow/CursorGlow'
-import useScrollAnimation from './hooks/useScrollAnimation'
+import { useEffect } from 'react'
+import WorkstationScene from './scene/WorkstationScene'
+import { bindScroll } from './scene/scrollState'
 
 export default function App() {
-  useScrollAnimation()
-
+  useEffect(() => bindScroll(), [])
   return (
-    <main style={{ position: 'relative' }}>
-      <ScrollProgress />
-      <CursorGlow />
-      <Navbar />
-      <Hero />
-      <About />
-      <Experience />
-      <Projects />
-      <Skills />
-      <Contact />
-    </main>
+    <>
+      <WorkstationScene />
+      {/* temporary scroll runway until the Overlay lands in Task 5 */}
+      <div style={{ height: '800vh' }} />
+    </>
   )
 }
