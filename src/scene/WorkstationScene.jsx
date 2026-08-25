@@ -6,6 +6,7 @@ import Effects from './Effects'
 import Room from './Room'
 import { ANCHORS, PALETTE } from './layout'
 
+// ponytail: snapshot at load; resize listener if rotation/resize re-tiering ever matters
 const isMobile = typeof window !== 'undefined' && window.innerWidth < 768
 
 function LoaderOverlay() {

@@ -1,9 +1,9 @@
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 import WorkstationScene from './scene/WorkstationScene'
 import { bindScroll } from './scene/scrollState'
 
 export default function App() {
-  useEffect(() => bindScroll(), [])
+  useLayoutEffect(() => bindScroll(), [])
   return (
     <>
       <WorkstationScene />
