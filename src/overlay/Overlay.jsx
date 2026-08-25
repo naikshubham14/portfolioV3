@@ -66,6 +66,10 @@ export default function Overlay() {
               className="font-mono-term text-sm text-[var(--amber)] underline-offset-4 hover:underline">
               {p.name} ↗
             </a>
+            <a href={p.github} target="_blank" rel="noreferrer"
+              className="font-mono-term ml-3 text-xs text-[var(--cream)]/60 underline-offset-4 hover:underline">
+              github
+            </a>
             <p className="text-xs text-[var(--cream)]/85">{p.tagline}</p>
           </div>
         ))}
@@ -84,7 +88,7 @@ export default function Overlay() {
       </Chapter>
 
       {/* 7 — finale: runway into the monitor; the terminal overlay takes over */}
-      <section aria-label="terminal" className="h-[160vh]" />
+      <section aria-hidden="true" className="h-[160vh]" />
     </main>
   )
 }
