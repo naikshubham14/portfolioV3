@@ -12,8 +12,13 @@ export default function Terminal({ onAsk }) {
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const endRef = useRef(null)
+  const inputRef = useRef(null)
 
   useEffect(() => endRef.current?.scrollIntoView({ block: 'end' }), [lines])
+
+  useEffect(() => {
+    if (!busy && !('ontouchstart' in window)) inputRef.current?.focus()
+  }, [busy])
 
   async function submit(e) {
     e.preventDefault()
@@ -66,6 +71,7 @@ export default function Terminal({ onAsk }) {
       <form onSubmit={submit} className="mt-3 flex items-center gap-2 border-t border-[var(--cream)]/15 pt-3">
         <span className="text-[var(--amber)]">❯</span>
         <input
+          ref={inputRef}
           autoFocus={!('ontouchstart' in window)}
           disabled={busy}
           aria-label="ask about Shubham"
