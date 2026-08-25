@@ -1,5 +1,6 @@
 import { useLayoutEffect } from 'react'
 import WorkstationScene from './scene/WorkstationScene'
+import Overlay from './overlay/Overlay'
 import { bindScroll } from './scene/scrollState'
 
 export default function App() {
@@ -7,8 +8,7 @@ export default function App() {
   return (
     <>
       <WorkstationScene />
-      {/* temporary scroll runway until the Overlay lands in Task 5 */}
-      <div style={{ height: '800vh' }} />
+      <Overlay />
     </>
   )
 }
