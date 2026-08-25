@@ -19,6 +19,8 @@ export const PALETTE = {
   metal: '#0d0916',
   plastic: '#191225',
   accent: '#8e3f2c',
+  plasticDark: '#17171a',
+  orange: '#e8933f',
   cream: '#f0e6d4',
   screen: '#1c1430',
   sun: '#ff9a3c',

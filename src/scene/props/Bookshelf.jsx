@@ -1,7 +1,7 @@
 import { ANCHORS, PALETTE } from '../layout'
 import { skills } from '../../data/content'
 
-const SPINE_COLORS = ['#8e3f2c', '#c9873f', '#4a5e52', '#6e3b35', '#42293a', '#f0e6d4']
+const SPINE_COLORS = ['#5c2a1f', '#3d2a1a', '#2a2a2e', '#4a2020', '#1f1f24', '#d8cbb0']
 
 export default function Bookshelf() {
   const [bx, by, bz] = ANCHORS.bookshelf
