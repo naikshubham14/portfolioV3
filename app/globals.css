@@ -1,0 +1,354 @@
+@import "tailwindcss";
+
+:root {
+  --bg-obsidian: #070709;
+  --bg-surface-dark: #111216;
+  --bg-gallery: #F8F9FA;
+  --bg-surface-light: #FFFFFF;
+  --border-dark: rgba(255, 255, 255, 0.10);
+  --border-dark-strong: rgba(255, 255, 255, 0.18);
+  --border-light: #E2E4E9;
+  --border-light-strong: #C9CDD6;
+  --text-dark-primary: #F4F4F6;
+  --text-dark-secondary: #A1A6B3;
+  --text-light-primary: #0B0C0E;
+  --text-light-secondary: #374151;
+  --text-muted: #6B7280;
+  --accent-precision: #C85A17;
+  --accent-precision-hover: #A8480E;
+  --accent-precision-subtle: rgba(200, 90, 23, 0.10);
+  --ease-machined: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Live scroll-bridge custom properties (updated by ThemeScrollBridge) */
+  --surface-canvas: #070709;
+  --surface-ink: #F4F4F6;
+  --surface-hairline: rgba(255, 255, 255, 0.10);
+}
+
+@theme inline {
+  --color-obsidian: var(--bg-obsidian);
+  --color-surface-dark: var(--bg-surface-dark);
+  --color-gallery: var(--bg-gallery);
+  --color-surface-light: var(--bg-surface-light);
+  --color-border-dark: var(--border-dark);
+  --color-border-light: var(--border-light);
+  --color-ink-dark: var(--text-dark-primary);
+  --color-ink-light: var(--text-light-primary);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--accent-precision);
+
+  --font-display: var(--font-inter-tight), "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), "Geist Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-obsidian);
+    color: var(--text-dark-primary);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: var(--bg-obsidian);
+    color: var(--text-light-primary);
+  }
+
+  ::selection {
+    background-color: rgba(200, 90, 23, 0.22);
+    color: inherit;
+  }
+
+  /* Accessible, high-contrast keyboard focus rings */
+  :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent-precision);
+    outline-offset: 2px;
+  }
+
+  /* Native <dialog> scroll containment (avoid locking html/body overflow) */
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  dialog:not([open]) {
+    display: none;
+  }
+}
+
+/* Machined Gallery hairline & precision utilities */
+.hairline-dark {
+  border-color: var(--border-dark);
+}
+
+.hairline-light {
+  border-color: var(--border-light);
+}
+
+.machined-frame-light {
+  background-color: var(--bg-surface-light);
+  border: 1px solid var(--border-light);
+}
+
+.machined-frame-dark {
+  background-color: var(--bg-surface-dark);
+  border: 1px solid var(--border-dark);
+}
+
+/* Visually hidden utility (accessible to screen readers, revealed on focus for skip links) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
+  background-color: var(--bg-obsidian);
+  color: var(--text-dark-primary);
+  border: 1px solid var(--accent-precision);
+  padding: 10px 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Subtle horizontal architectural grid lines for gallery band */
+.gallery-datum-grid {
+  background-image:
+    linear-gradient(to right, rgba(11, 12, 14, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 12, 14, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Subtle dark specular hairline grid for hero fallback & stage framing */
+.obsidian-datum-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Subtle scrollbar restraint */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(107, 114, 128, 0.35);
+  border-radius: 0;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(107, 114, 128, 0.55);
+}
+
+/* Tab underline via border on pseudo-element fallback (WCAG 1.4.1 & forced-colors safe) */
+.machined-tab {
+  position: relative;
+}
+
+.machined-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px 0;
+  border-block-end: 2px solid transparent;
+}
+
+@media (forced-colors: active) {
+  .machined-tab[aria-selected="true"]::after {
+    border-block-end-color: Highlight;
+  }
+}
+
+/* Keep focus ring outside scrolling tablists */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Instant, SSR-safe machined motion keyframes (never leave elements stuck at opacity: 0) */
+@keyframes machined-rise {
+  from {
+    transform: translateY(14px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes machined-datum-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes machined-scan-y {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.45;
+  }
+  85% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(520%);
+    opacity: 0;
+  }
+}
+
+@keyframes machined-status-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+@keyframes machined-signal-flow {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes machined-panel-settle {
+  from {
+    transform: translateY(8px);
+    opacity: 0.45;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .anim-machined-rise {
+    animation: machined-rise 0.65s var(--ease-machined) both;
+  }
+
+  .anim-machined-delay-1 {
+    animation-delay: 60ms;
+  }
+
+  .anim-machined-delay-2 {
+    animation-delay: 120ms;
+  }
+
+  .anim-machined-delay-3 {
+    animation-delay: 180ms;
+  }
+
+  .anim-machined-delay-4 {
+    animation-delay: 240ms;
+  }
+
+  .anim-datum-draw {
+    transform-origin: left center;
+    animation: machined-datum-draw 0.85s var(--ease-machined) both;
+  }
+
+  .anim-stage-scan {
+    animation: machined-scan-y 5.2s var(--ease-machined) infinite;
+  }
+
+  .anim-status-pulse::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background-color: var(--accent-precision);
+    animation: machined-status-pulse 2.6s var(--ease-machined) infinite;
+  }
+
+  .anim-signal-flow {
+    stroke-dasharray: 4 4;
+    animation: machined-signal-flow 0.9s linear infinite;
+  }
+
+  .anim-panel-settle {
+    animation: machined-panel-settle 0.32s var(--ease-machined) both;
+  }
+}
+
+/* Spotlight & Executive Brief modal discrete entry/exit */
+.spotlight-dialog[open],
+.resume-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: opacity 0.24s var(--ease-machined), transform 0.24s var(--ease-machined);
+}
+
+@starting-style {
+  .spotlight-dialog[open],
+  .resume-dialog[open] {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+}
+
+.spotlight-dialog::backdrop,
+.resume-dialog::backdrop {
+  background-color: rgba(7, 7, 9, 0.76);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Non-native fallback overlay state when showModal() is blocked inside embedded webviews */
+dialog.dialog-fallback-open {
+  position: fixed;
+  inset-inline: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  transform: translateY(0);
+}
