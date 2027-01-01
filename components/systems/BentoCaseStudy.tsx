@@ -11,8 +11,10 @@ import {
 import { motion, useReducedMotion } from "framer-motion";
 import type { CaseStudy, DiagramNode } from "@/content/case-studies";
 import { MACHINED_EASE, viewportOnce } from "@/lib/motion";
+import { AdsAgentVisualizer } from "./AdsAgentVisualizer";
 import { ArchitectureGraph } from "./ArchitectureGraph";
 import { AstVisualizer } from "./AstVisualizer";
+import { WebRagVisualizer } from "./WebRagVisualizer";
 
 type TabId = "impact" | "architecture" | "tradeoffs";
 
@@ -287,9 +289,13 @@ export function BentoCaseStudy({
               ))}
             </dl>
 
-            {/* AST Pruning vs. Semantic Search 2D Canvas (SYS-01 only) */}
+            {/* Interactive 2D Canvas Visualizers (matched frame across SYS-01, SYS-02, SYS-03) */}
             {caseStudy.id === "SYS-01" ? (
               <AstVisualizer isActiveTab={activeTab === "impact"} />
+            ) : caseStudy.id === "SYS-02" ? (
+              <AdsAgentVisualizer isActiveTab={activeTab === "impact"} />
+            ) : caseStudy.id === "SYS-03" ? (
+              <WebRagVisualizer isActiveTab={activeTab === "impact"} />
             ) : null}
 
             {/* Impact Bullets */}
