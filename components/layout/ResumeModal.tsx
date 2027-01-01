@@ -206,7 +206,7 @@ export function ResumeModal() {
           <div className="flex flex-wrap items-center gap-2">
             <a
               href={siteConfig.resumePdfPath}
-              download="Shubham-Naik-Executive-Brief.pdf"
+              download={siteConfig.resumeDownloadName}
               onClick={handleDownloadClick}
               className="inline-flex h-9 items-center gap-1.5 border border-[var(--accent-precision)] bg-[var(--accent-precision)] px-3.5 font-sans text-[13.5px] font-medium text-[#FFFFFF] transition-colors hover:border-[var(--accent-precision-hover)] hover:bg-[var(--accent-precision-hover)]"
             >

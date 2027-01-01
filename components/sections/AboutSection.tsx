@@ -30,10 +30,22 @@ export interface AboutSectionProps {
  * with a short intro, 4 "How I operate" principles, and the scroll-scrubbed
  * precision Vernier career timeline for Toast, SAP Labs, and Accenture.
  */
-export function AboutSection({ hasPortrait = false }: AboutSectionProps) {
+export function AboutSection({ hasPortrait = true }: AboutSectionProps) {
+  const portraitRef = useRef<HTMLDivElement>(null);
   const timelineRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState<number>(0);
+
+  const { scrollYProgress: portraitScrollProgress } = useScroll({
+    target: portraitRef,
+    offset: ["start end", "end start"],
+  });
+
+  const portraitParallaxY = useTransform(
+    portraitScrollProgress,
+    [0, 1],
+    [-14, 14],
+  );
 
   const { scrollYProgress } = useScroll({
     target: timelineRef,
@@ -87,7 +99,7 @@ export function AboutSection({ hasPortrait = false }: AboutSectionProps) {
           </p>
         </header>
 
-        {/* Portrait / SN Plate + How I Operate (balanced 12-col band) */}
+        {/* Portrait + How I Operate (balanced 12-col band) */}
         <motion.div
           initial={false}
           whileInView={{ opacity: 1, y: 0 }}
@@ -98,50 +110,88 @@ export function AboutSection({ hasPortrait = false }: AboutSectionProps) {
           }}
           className="mt-10 grid grid-cols-1 items-start gap-10 lg:mt-12 lg:grid-cols-12 lg:gap-12"
         >
-          {/* Left Column (4 cols): Portrait or Obsidian SN Monogram Plate */}
+          {/* Left Column (4 cols): Machined Portrait Frame with Corner Ticks & Scroll Parallax */}
           <div className="lg:col-span-4">
-            <div className="relative aspect-[4/5] w-full max-w-[320px] overflow-hidden border border-[#E2E4E9] bg-[#0B0C10]">
-              {hasPortrait ? (
-                <Image
-                  src="/portrait.webp"
-                  alt="Portrait of Shubham Naik, Senior AI Engineer"
-                  fill
-                  className="object-cover grayscale contrast-110"
-                  sizes="(max-width: 768px) 100vw, 320px"
-                />
-              ) : (
-                <div className="obsidian-datum-grid relative flex h-full w-full flex-col justify-between p-6 text-[#F4F4F6]">
-                  <div className="relative z-10 flex flex-1 flex-col items-center justify-center">
+            <figure
+              ref={portraitRef}
+              className="group relative w-full max-w-[400px] border border-[#E2E4E9] bg-[#FFFFFF] lg:max-w-[320px]"
+            >
+              {/* Four minimal 8px L-shaped machined corner ticks */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-px -left-px z-20 h-2 w-2 border-t border-l border-[#6B7280] transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:border-[#C85A17]"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-px -right-px z-20 h-2 w-2 border-t border-r border-[#6B7280] transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:border-[#C85A17]"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-px -left-px z-20 h-2 w-2 border-b border-l border-[#6B7280] transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:border-[#C85A17]"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-px -bottom-px z-20 h-2 w-2 border-r border-b border-[#6B7280] transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:border-[#C85A17]"
+              />
+
+              {/* Masked aspect-[4/5] portrait stage */}
+              <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#ECEEF2]">
+                {hasPortrait ? (
+                  <motion.div
+                    style={
+                      prefersReducedMotion ? undefined : { y: portraitParallaxY }
+                    }
+                    className="absolute -inset-y-4 inset-x-0 mix-blend-multiply"
+                  >
+                    <Image
+                      src="/portrait.png"
+                      alt="Portrait of Shubham Naik, Senior AI Engineer"
+                      fill
+                      priority={false}
+                      sizes="(max-width: 768px) 100vw, 320px"
+                      className="object-cover object-top grayscale contrast-[1.08] transition-[filter,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] group-hover:grayscale-0 group-hover:contrast-100"
+                    />
+                  </motion.div>
+                ) : (
+                  <div className="obsidian-datum-grid flex h-full w-full items-center justify-center bg-[#0B0C10]">
                     <span
                       aria-hidden="true"
                       className="font-display text-[clamp(4.25rem,7vw,5.75rem)] leading-none font-semibold tracking-[-0.06em] text-[#F4F4F6] select-none"
                     >
                       {siteConfig.monogram}
                     </span>
-                    <span
-                      aria-hidden="true"
-                      className="mt-4 block h-px w-10 bg-[var(--accent-precision)]"
-                    />
                   </div>
+                )}
 
-                  <div className="relative z-10 border-t border-white/10 pt-4">
-                    <p className="font-display text-[17px] font-semibold tracking-[-0.015em] text-[#F4F4F6]">
-                      {siteConfig.name}
-                    </p>
-                    <p className="mt-0.5 font-sans text-[14px] text-[#D1D5DB]">
-                      {siteConfig.location}
-                    </p>
-                    <p className="mt-3 flex items-center gap-2 font-sans text-[13.5px] font-medium text-[#E5E7EB]">
-                      <span
-                        className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-precision)]"
-                        aria-hidden="true"
-                      />
-                      <span>{siteConfig.availability.statusLabel}</span>
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
+                {/* Subtle CSS film-grain overlay (3.5% opacity at rest, softens on hover) */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-10 opacity-[0.035] transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-[0.015]"
+                  style={{
+                    backgroundImage:
+                      "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E\")",
+                    backgroundSize: "120px 120px",
+                  }}
+                />
+              </div>
+
+              {/* Clean Caption Plate below photo */}
+              <figcaption className="border-t border-[#E2E4E9] bg-[#FFFFFF] px-4 py-3.5">
+                <p className="font-display text-[17px] leading-[1.2] font-semibold tracking-[-0.015em] text-[#0B0C0E]">
+                  {siteConfig.name}
+                </p>
+                <p className="mt-0.5 font-sans text-[13.5px] text-[#374151]">
+                  {siteConfig.location}
+                </p>
+                <p className="mt-2.5 flex items-center gap-2 font-sans text-[13px] font-medium text-[#1F2937]">
+                  <span
+                    className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-precision)]"
+                    aria-hidden="true"
+                  />
+                  <span>{siteConfig.availability.statusLabel}</span>
+                </p>
+              </figcaption>
+            </figure>
           </div>
 
           {/* Right Column (8 cols): How I operate 2x2 Hairline Grid */}

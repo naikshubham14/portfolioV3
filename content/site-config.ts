@@ -6,6 +6,7 @@ export interface SiteConfig {
   email: string;
   domain: string;
   resumePdfPath: string;
+  resumeDownloadName: string;
   accentHex: string; // Default: "#C85A17" (Burnt Copper) | Alt: "#C5A059" (Brushed Champagne)
   accentHoverHex: string;
   socials: {
@@ -27,7 +28,8 @@ export const siteConfig: SiteConfig = {
   location: "Bengaluru, India",
   email: "shubhamnaik321@gmail.com",
   domain: "https://shubhamnaik.vercel.app",
-  resumePdfPath: "/shubham-naik-resume.pdf",
+  resumePdfPath: "/shubham-naik-resume.pdf?v=2027-01",
+  resumeDownloadName: "Shubham_Naik_Senior_AI_Engineer_Resume.pdf",
   accentHex: "#C85A17",
   accentHoverHex: "#A8480E",
   socials: {
