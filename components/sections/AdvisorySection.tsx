@@ -202,22 +202,14 @@ export function AdvisorySection({
             className="flex flex-col lg:col-span-7"
           >
             <header className="flex flex-col gap-4 pb-8">
-              <p className="flex items-center gap-2.5 font-sans text-[13.5px] font-medium text-[#374151]">
-                <span
-                  className="inline-block h-1.5 w-1.5 shrink-0 bg-[var(--accent-precision)]"
-                  aria-hidden="true"
-                />
-                <span>Advisory</span>
-              </p>
-
               <h2
                 id="advisory-heading"
-                className="font-display text-[clamp(2rem,3.6vw,3rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-[#0B0C0E]"
+                className="font-display text-[clamp(2.25rem,4vw,3.5rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-[#0B0C0E]"
               >
                 Advisory and mentorship
               </h2>
 
-              <p className="max-w-[58ch] text-[clamp(0.975rem,1.15vw,1.0625rem)] leading-[1.6] text-[#374151]">
+              <p className="max-w-[58ch] text-[clamp(0.95rem,1.1vw,1rem)] leading-[1.6] text-[#1F2937]">
                 I advise founders and engineering leaders on RAG, agent
                 architecture, and taking AI features from prototype to
                 production. I also mentor engineers with 5 to 12 years of
@@ -230,13 +222,13 @@ export function AdvisorySection({
               {/* Card 1: AI architecture advisory */}
               <article className="flex flex-col justify-between gap-6 border border-[#E2E4E9] bg-[#FFFFFF] p-6 transition-colors duration-200 hover:bg-[#F8F9FA] sm:p-8">
                 <div>
-                  <p className="font-sans text-[13px] font-medium text-[#374151]">
+                  <p className="font-sans text-[13.5px] font-medium text-[#374151]">
                     For founders and CTOs
                   </p>
-                  <h3 className="mt-2 font-display text-[1.375rem] leading-[1.2] font-semibold tracking-[-0.025em] text-[#0B0C0E]">
+                  <h3 className="mt-2 font-display text-[1.5rem] leading-[1.15] font-semibold tracking-[-0.025em] text-[#0B0C0E]">
                     AI architecture advisory
                   </h3>
-                  <p className="mt-2.5 max-w-[56ch] text-[14.5px] leading-[1.6] text-[#374151]">
+                  <p className="mt-2.5 max-w-[56ch] text-[15px] leading-[1.6] text-[#1F2937]">
                     Direct technical guidance for teams moving agent and RAG
                     prototypes into production.
                   </p>
@@ -245,10 +237,10 @@ export function AdvisorySection({
                     {advisoryScopes.map((item) => (
                       <li
                         key={item}
-                        className="flex items-start gap-3 text-[14px] leading-[1.55] text-[#374151]"
+                        className="flex items-start gap-3 text-[15px] leading-[1.6] text-[#1F2937]"
                       >
                         <span
-                          className="mt-2 inline-block h-1.5 w-1.5 shrink-0 bg-[var(--accent-precision)]"
+                          className="mt-2.5 inline-block h-1.5 w-1.5 shrink-0 bg-[var(--accent-precision)]"
                           aria-hidden="true"
                         />
                         <span>{item}</span>
@@ -271,13 +263,13 @@ export function AdvisorySection({
               {/* Card 2: Mentorship and engineering cohorts */}
               <article className="flex flex-col justify-between gap-6 border border-[#E2E4E9] bg-[#FFFFFF] p-6 transition-colors duration-200 hover:bg-[#F8F9FA] sm:p-8">
                 <div>
-                  <p className="font-sans text-[13px] font-medium text-[#374151]">
+                  <p className="font-sans text-[13.5px] font-medium text-[#374151]">
                     {siteConfig.availability.cohortLabel}
                   </p>
-                  <h3 className="mt-2 font-display text-[1.375rem] leading-[1.2] font-semibold tracking-[-0.025em] text-[#0B0C0E]">
+                  <h3 className="mt-2 font-display text-[1.5rem] leading-[1.15] font-semibold tracking-[-0.025em] text-[#0B0C0E]">
                     Mentorship and engineering cohorts
                   </h3>
-                  <p className="mt-2.5 max-w-[56ch] text-[14.5px] leading-[1.6] text-[#374151]">
+                  <p className="mt-2.5 max-w-[56ch] text-[15px] leading-[1.6] text-[#1F2937]">
                     1:1 sessions and small-group cohorts focused on AI system
                     design, evaluations, and career growth.
                   </p>
@@ -286,10 +278,10 @@ export function AdvisorySection({
                     {mentorshipScopes.map((item) => (
                       <li
                         key={item}
-                        className="flex items-start gap-3 text-[14px] leading-[1.55] text-[#374151]"
+                        className="flex items-start gap-3 text-[15px] leading-[1.6] text-[#1F2937]"
                       >
                         <span
-                          className="mt-2 inline-block h-1.5 w-1.5 shrink-0 bg-[#0B0C0E]/35"
+                          className="mt-2.5 inline-block h-1.5 w-1.5 shrink-0 bg-[#0B0C0E]/35"
                           aria-hidden="true"
                         />
                         <span>{item}</span>
@@ -311,44 +303,40 @@ export function AdvisorySection({
                 </div>
               </article>
             </div>
+          </motion.div>
 
-            {/* Compact 3-Column Career History Strip */}
-            <div className="mt-10 border-t border-[#E2E4E9] pt-8">
-              <h3 className="font-display text-[1.125rem] font-semibold tracking-[-0.02em] text-[#0B0C0E]">
-                Career history
-              </h3>
+          {/* Full-Width 3-Column Career Track Record Strip */}
+          <div className="border-t border-[#E2E4E9] pt-10 lg:col-span-12">
+            <h3 className="font-display text-[1.5rem] leading-[1.1] font-semibold tracking-[-0.025em] text-[#0B0C0E]">
+              Career track record
+            </h3>
 
-              <ol className="mt-4 grid grid-cols-1 border border-[#E2E4E9] sm:grid-cols-3">
-                {careerTimeline.map((entry, idx) => (
-                  <li
-                    key={entry.company}
-                    className={`flex min-w-0 flex-col gap-2 p-5 ${
-                      idx > 0
-                        ? "border-t border-[#E2E4E9] sm:border-t-0 sm:border-l"
-                        : ""
-                    }`}
-                  >
-                    <div className="flex flex-col gap-0.5">
-                      <p className="font-display text-[1.0625rem] leading-[1.2] font-semibold tracking-[-0.02em] text-[#0B0C0E]">
-                        {entry.company}
-                      </p>
-                      <p className="text-[13.5px] font-medium text-[#1F2937]">
-                        {entry.role} · {entry.team}
-                      </p>
-                    </div>
-
+            <ol className="mt-6 grid grid-cols-1 gap-px border border-[#E2E4E9] bg-[#E2E4E9] md:grid-cols-3">
+              {careerTimeline.map((entry) => (
+                <li
+                  key={entry.company}
+                  className="flex min-w-0 flex-col gap-3 bg-[#FFFFFF] p-6 sm:p-7"
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <p className="font-display text-[1.375rem] leading-[1.15] font-semibold tracking-[-0.025em] text-[#0B0C0E]">
+                      {entry.company}
+                    </p>
                     <p className="font-mono text-[12px] text-[#374151] tabular-nums">
                       {entry.period}
                     </p>
+                  </div>
 
-                    <p className="mt-1 text-[13.5px] leading-[1.55] text-[#374151]">
-                      {entry.highlights[0]}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </motion.div>
+                  <p className="text-[14.5px] font-medium text-[#1F2937]">
+                    {entry.role}, {entry.team}
+                  </p>
+
+                  <p className="text-[15px] leading-[1.6] text-[#374151]">
+                    {entry.summary}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </section>
 

@@ -45,22 +45,14 @@ export function WritingHub() {
           transition={{ duration: 0.45, ease: MACHINED_EASE }}
           className="flex flex-col gap-4 pb-10 sm:pb-12"
         >
-          <p className="flex items-center gap-2.5 font-sans text-[13.5px] font-medium text-[#374151]">
-            <span
-              className="inline-block h-1.5 w-1.5 shrink-0 bg-[var(--accent-precision)]"
-              aria-hidden="true"
-            />
-            <span>Writing</span>
-          </p>
-
           <h2
             id="writing-heading"
-            className="font-display max-w-[24ch] text-[clamp(2rem,3.6vw,3rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-[#0B0C0E]"
+            className="font-display max-w-[24ch] text-[clamp(2.25rem,4vw,3.5rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-[#0B0C0E]"
           >
-            Notes from production
+            Writing
           </h2>
 
-          <p className="max-w-[62ch] text-[clamp(0.975rem,1.15vw,1.0625rem)] leading-[1.6] text-[#374151]">
+          <p className="max-w-[62ch] text-[clamp(0.95rem,1.1vw,1rem)] leading-[1.6] text-[#1F2937]">
             LinkedIn deep dives and technical carousels on shipping agents,
             retrieval graphs, and eval harnesses.
           </p>
@@ -164,7 +156,7 @@ export function WritingHub() {
                     <h3 className="font-display text-[1.0625rem] leading-[1.3] font-semibold tracking-[-0.018em] text-[#0B0C0E] sm:text-[1.1875rem]">
                       {entry.title}
                     </h3>
-                    <p className="mt-1.5 max-w-[66ch] text-[14.5px] leading-[1.58] text-[#374151]">
+                    <p className="mt-1.5 max-w-[66ch] text-[15px] leading-[1.6] text-[#1F2937]">
                       {entry.takeaway}
                     </p>
                   </div>

@@ -48,23 +48,25 @@ export interface HeroMetric {
   label: string;
 }
 
+export const MAX_INPUT_CHARS = 400;
+
 export const heroContent = {
   eyebrow: "Senior AI Engineer · Toast",
   headline: "I build AI systems that hold up in production.",
   subheadline:
-    "Senior AI Engineer at Toast, working on Ads and Insights. Previously at SAP Labs on SAP Joule, where I co-invented a patent-pending code-context retrieval framework that hit 95% completeness and cut token costs by ~60%.",
+    "Senior AI Engineer on the Ads and Benchmarking team at Toast. Previously at SAP Labs building SAP Joule, where I co-invented a patent-pending AST code-context retrieval engine (95% completeness, 60% lower token cost, 25% higher first-pass accuracy).",
   metrics: [
     {
       value: "95% vs. 65%",
-      label: "Code-context completeness over semantic search",
+      label: "AST retrieval completeness over semantic search",
     },
     {
       value: "~60%",
-      label: "Lower token cost per LLM call",
+      label: "Lower token cost per agent call",
     },
     {
-      value: "0 to 1",
-      label: "Production agent and RAG product delivery",
+      value: "2h → 15m",
+      label: "Autonomous ads campaign setup at Toast",
     },
   ] satisfies HeroMetric[],
   primaryCta: {
@@ -106,32 +108,26 @@ export const operatingPrinciples = [
 export const careerTimeline = [
   {
     company: "Toast",
-    team: "Ads & Insights",
+    team: "Ads & Benchmarking",
     role: "Senior AI Engineer",
     period: "May 2026 - Present",
-    highlights: [
-      "Leads AI feature strategy and 0-to-1 product delivery across Ads and Insights.",
-      "Contributes to Toast IQ infrastructure, shared agent patterns, and evaluation standards.",
-    ],
+    summary:
+      "Autonomous Google & Meta ads campaign agent (2h to 15m), ~92% accuracy restaurant & menu deep learning categorizer across 7,000 restaurants, and Toast IQ core AI infrastructure.",
   },
   {
     company: "SAP Labs",
-    team: "CCM AI Team",
-    role: "Senior AI Engineer",
+    team: "SAP Joule",
+    role: "AI Engineer 2",
     period: "Mar 2025 - May 2026",
-    highlights: [
-      "Worked on SAP Joule across graph-backed RAG and code generation workflows.",
-      "Co-invented a patent-pending code-context retrieval framework reaching 95% completeness vs. 65% for semantic search while cutting token cost per call by ~60%.",
-    ],
+    summary:
+      "Patent-pending AST code-context retrieval, Neo4j multi-agent RAG, J4D QLoRA code gen (-35% ECC to S/4HANA migration time), and MLflow eval harness (+15% shipping velocity).",
   },
   {
     company: "Accenture",
-    team: "AI & ML Engineering",
-    role: "Software / AI Engineer",
+    team: "ATCI Data & AI Studio",
+    role: "AI/ML Engineer",
     period: "Jun 2021 - Mar 2025",
-    highlights: [
-      "Shipped 15+ generative AI and agentic production systems across enterprise RAG, vector indexing, and workflow automation.",
-      "Standardized GenAI runbooks across 12 cross-functional projects supporting 600+ engineers and analysts.",
-    ],
+    summary:
+      "Custom-parsed enterprise website RAG (-15% search time), regulatory content approval system (4h to 2.5h per page), and delivery risk prediction model (+25% on-time delivery).",
   },
 ] as const;

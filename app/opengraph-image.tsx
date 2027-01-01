@@ -84,8 +84,8 @@ export default function OpenGraphImage() {
               maxWidth: "860px",
             }}
           >
-            Ads and Insights at Toast. Previously SAP Labs on SAP Joule, where I
-            co-invented a patent-pending code-context retrieval framework.
+            Ads and Benchmarking at Toast. Previously SAP Labs on SAP Joule,
+            co-inventing a patent-pending AST code-context retrieval engine.
           </div>
         </div>
 
@@ -97,9 +97,9 @@ export default function OpenGraphImage() {
           }}
         >
           {[
-            { value: "95% vs. 65%", label: "Code-context completeness" },
+            { value: "95% vs. 65%", label: "AST retrieval completeness" },
             { value: "~60%", label: "Lower token cost per call" },
-            { value: "0 to 1", label: "Production agent delivery" },
+            { value: "2h → 15m", label: "Autonomous ads campaign setup" },
           ].map((item, idx) => (
             <div
               key={item.value}

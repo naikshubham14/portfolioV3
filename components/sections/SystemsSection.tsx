@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import {
-  caseStudies,
+  CASE_STUDIES,
   type CaseStudy,
   type DiagramNode,
 } from "@/content/case-studies";
@@ -46,7 +46,7 @@ export function SystemsSection() {
     }
 
     const study =
-      caseStudies.find((item) => item.id === activeSelection.caseStudyId) ??
+      CASE_STUDIES.find((item) => item.id === activeSelection.caseStudyId) ??
       null;
     const node =
       study?.nodes.find((item) => item.id === activeSelection.nodeId) ?? null;
@@ -65,12 +65,12 @@ export function SystemsSection() {
         <div className="border-b border-[#E2E4E9] pb-10">
           <h2
             id="systems-heading"
-            className="font-display max-w-[20ch] text-[clamp(2rem,3.6vw,3.125rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-[#0B0C0E]"
+            className="font-display max-w-[20ch] text-[clamp(2.25rem,4vw,3.5rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-[#0B0C0E]"
           >
             Selected systems
           </h2>
 
-          <p className="mt-4 max-w-[60ch] font-sans text-[16px] leading-[1.6] text-[#374151]">
+          <p className="mt-4 max-w-[60ch] font-sans text-[16px] leading-[1.6] text-[#1F2937]">
             Click any node in the architecture view to see what I built, what I
             ruled out, and what changed in production.
           </p>
@@ -78,7 +78,7 @@ export function SystemsSection() {
 
         {/* Vertical Stack of Machined Bento Case Studies */}
         <div className="mt-10 flex flex-col gap-10 lg:mt-14 lg:gap-12">
-          {caseStudies.map((study) => (
+          {CASE_STUDIES.map((study) => (
             <BentoCaseStudy
               key={study.id}
               caseStudy={study}

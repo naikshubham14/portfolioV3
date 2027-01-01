@@ -132,14 +132,20 @@ export function BentoCaseStudy({
     [selectTabAndFocus],
   );
 
-  const hasFeedbackEdge = caseStudy.edges.some((e) => e.kind === "feedback");
-  const hasBypassEdge = caseStudy.edges.some((e) => e.kind === "bypass");
+  const nodeIndexById = new Map(caseStudy.nodes.map((node, i) => [node.id, i]));
+  const hasBranchEdge = caseStudy.edges.some((edge) => {
+    const fromIdx = nodeIndexById.get(edge.from);
+    const toIdx = nodeIndexById.get(edge.to);
+    return (
+      fromIdx !== undefined && toIdx !== undefined && toIdx !== fromIdx + 1
+    );
+  });
+
+  // Zero-orphan hairline grid for 2, 3, or 4 metric cards across viewports.
   const metricGridCols =
-    caseStudy.metrics.length === 2
-      ? "sm:grid-cols-2"
-      : caseStudy.metrics.length === 1
-        ? "sm:grid-cols-1"
-        : "sm:grid-cols-3";
+    caseStudy.metrics.length === 4
+      ? "grid-cols-1 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(230px,1fr))]"
+      : "grid-cols-1 sm:grid-cols-[repeat(auto-fit,minmax(190px,1fr))]";
 
   return (
     <motion.article
@@ -152,8 +158,8 @@ export function BentoCaseStudy({
       {/* Top Registration Header */}
       <header className="border-b border-[#E2E4E9] px-5 pt-5 sm:px-8 sm:pt-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5 text-[13.5px] text-[#374151]">
-            <span className="font-mono text-[12px] font-semibold text-[#A8480E] tabular-nums">
+          <div className="flex flex-wrap items-center gap-2.5 text-[14px] text-[#374151]">
+            <span className="font-mono text-[12.5px] font-semibold text-[#A8480E] tabular-nums">
               {caseStudy.id}
             </span>
             <span aria-hidden="true" className="text-[#9CA3AF]">
@@ -162,21 +168,9 @@ export function BentoCaseStudy({
             <span className="font-sans font-medium text-[#1F2937]">
               {caseStudy.organization}
             </span>
-            <span aria-hidden="true" className="hidden text-[#9CA3AF] sm:inline">
-              ·
-            </span>
-            <span
-              className={`hidden text-[12.5px] text-[#4B5563] sm:inline ${
-                /\d/.test(caseStudy.timeframe)
-                  ? "font-mono tabular-nums"
-                  : "font-sans"
-              }`}
-            >
-              {caseStudy.timeframe}
-            </span>
           </div>
 
-          <span className="inline-flex items-center gap-2 border border-[#E2E4E9] bg-[#F8F9FA] px-2.5 py-1 font-sans text-[13px] font-medium text-[#1F2937]">
+          <span className="inline-flex items-center gap-2 border border-[#E2E4E9] bg-[#F8F9FA] px-2.5 py-1 font-mono text-[11.5px] font-medium text-[#1F2937]">
             <span
               aria-hidden="true"
               className="inline-block h-1.5 w-1.5 bg-[var(--accent-precision)]"
@@ -185,7 +179,7 @@ export function BentoCaseStudy({
           </span>
         </div>
 
-        <h3 className="font-display mt-3.5 text-[clamp(1.375rem,2.3vw,1.95rem)] leading-[1.12] font-semibold tracking-[-0.025em] text-[#0B0C0E]">
+        <h3 className="font-display mt-3.5 text-[clamp(1.5rem,2.5vw,2.125rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-[#0B0C0E]">
           {caseStudy.title}
         </h3>
 
@@ -269,58 +263,41 @@ export function BentoCaseStudy({
               activeTab === "impact" ? "anim-panel-settle" : ""
             }`}
           >
-            <p className="max-w-[72ch] font-sans text-[15px] leading-[1.68] text-[#1F2937]">
-              {caseStudy.executiveSummary}
+            <p className="max-w-[72ch] font-sans text-[15.5px] leading-[1.6] text-[#1F2937]">
+              {caseStudy.summary}
             </p>
 
-            {/* Balanced Metric Strip */}
+            {/* Balanced Auto-Fit Metric Strip (zero orphan empty slots for 2, 3, or 4 cards) */}
             <dl
-              className={`mt-7 grid grid-cols-1 border border-[#E2E4E9] bg-[#F8F9FA] ${metricGridCols}`}
+              className={`mt-7 grid gap-px border border-[#E2E4E9] bg-[#E2E4E9] ${metricGridCols}`}
             >
-              {caseStudy.metrics.map((metric, idx) => {
-                const isNumericMetric = /[0-9~%→]/.test(metric.value);
-
-                return (
-                  <div
-                    key={metric.label}
-                    className={`flex flex-col justify-between gap-2 p-5 ${
-                      idx > 0
-                        ? "border-t border-[#E2E4E9] sm:border-t-0 sm:border-l"
-                        : ""
-                    }`}
-                  >
-                    <dt className="order-2 font-sans text-[14px] font-medium text-[#1F2937]">
-                      {metric.label}
-                    </dt>
-                    <dd
-                      className={`order-1 text-[clamp(1.375rem,2vw,1.75rem)] leading-[1.1] tracking-[-0.025em] text-[#0B0C0E] tabular-nums ${
-                        isNumericMetric
-                          ? "font-mono font-medium"
-                          : "font-display font-semibold"
-                      }`}
-                    >
-                      {metric.value}
-                    </dd>
-                    <dd className="order-3 font-sans text-[13.5px] leading-[1.5] text-[#4B5563]">
-                      {metric.detail}
-                    </dd>
-                  </div>
-                );
-              })}
+              {caseStudy.metrics.map((metric) => (
+                <div
+                  key={metric.label}
+                  className="flex flex-col justify-between gap-2.5 bg-[#F8F9FA] p-5 xl:p-6"
+                >
+                  <dt className="order-2 font-sans text-[14px] leading-[1.45] font-medium text-[#374151]">
+                    {metric.label}
+                  </dt>
+                  <dd className="order-1 font-display whitespace-nowrap text-[clamp(2rem,2.75vw,2.75rem)] leading-[1.04] font-semibold tracking-[-0.03em] text-[#0B0C0E] tabular-nums">
+                    {metric.value}
+                  </dd>
+                </div>
+              ))}
             </dl>
 
-            {/* Outcome Bullets */}
+            {/* Impact Bullets */}
             <ul className="mt-7 space-y-3 border-t border-[#E2E4E9] pt-6">
-              {caseStudy.outcomes.map((outcome) => (
+              {caseStudy.impactBullets.map((bullet) => (
                 <li
-                  key={outcome}
-                  className="flex items-start gap-3 font-sans text-[14.5px] leading-[1.6] text-[#1F2937]"
+                  key={bullet}
+                  className="flex items-start gap-3 font-sans text-[15px] leading-[1.6] text-[#1F2937]"
                 >
                   <span
                     aria-hidden="true"
-                    className="mt-2 inline-block h-1.5 w-1.5 shrink-0 bg-[var(--accent-precision)]"
+                    className="mt-2.5 inline-block h-1.5 w-1.5 shrink-0 bg-[var(--accent-precision)]"
                   />
-                  <span>{outcome}</span>
+                  <span>{bullet}</span>
                 </li>
               ))}
             </ul>
@@ -352,12 +329,12 @@ export function BentoCaseStudy({
             }`}
           >
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <p className="font-sans text-[13.5px] text-[#374151]">
+              <p className="font-sans text-[14px] text-[#374151]">
                 Click or press Enter on any node to inspect the engineering
                 decision.
               </p>
 
-              <div className="flex flex-wrap items-center gap-4 font-sans text-[13px] font-medium text-[#4B5563]">
+              <div className="flex flex-wrap items-center gap-4 font-sans text-[13px] font-medium text-[#374151]">
                 <span className="inline-flex items-center gap-1.5">
                   <span
                     aria-hidden="true"
@@ -365,22 +342,13 @@ export function BentoCaseStudy({
                   />
                   <span>Primary flow</span>
                 </span>
-                {hasFeedbackEdge ? (
-                  <span className="inline-flex items-center gap-1.5">
-                    <span
-                      aria-hidden="true"
-                      className="inline-block h-0 w-4 border-t border-dashed border-[#6B7280]"
-                    />
-                    <span>Feedback loop</span>
-                  </span>
-                ) : null}
-                {hasBypassEdge ? (
+                {hasBranchEdge ? (
                   <span className="inline-flex items-center gap-1.5">
                     <span
                       aria-hidden="true"
                       className="inline-block h-px w-4 bg-[#6B7280]"
                     />
-                    <span>Fast path</span>
+                    <span>Branch flow</span>
                   </span>
                 ) : null}
               </div>
@@ -438,27 +406,27 @@ export function BentoCaseStudy({
                   <tr>
                     <th
                       scope="col"
-                      className="sticky left-0 z-10 w-[22%] border-r border-b border-[#E2E4E9] bg-[#F8F9FA] px-4 py-3 font-sans text-[13px] font-semibold text-[#1F2937]"
+                      className="sticky left-0 z-10 w-[21%] border-r border-b border-[#E2E4E9] bg-[#F8F9FA] px-4 py-3 font-sans text-[13.5px] font-semibold text-[#1F2937]"
                     >
                       Dimension
                     </th>
                     <th
                       scope="col"
-                      className="w-[27%] border-b border-[#E2E4E9] px-4 py-3 font-sans text-[13px] font-semibold text-[#1F2937]"
+                      className="w-[24%] border-b border-[#E2E4E9] px-4 py-3 font-sans text-[13.5px] font-semibold text-[#1F2937]"
                     >
                       Chosen approach
                     </th>
                     <th
                       scope="col"
-                      className="w-[25%] border-b border-[#E2E4E9] px-4 py-3 font-sans text-[13px] font-semibold text-[#374151]"
+                      className="w-[22%] border-b border-[#E2E4E9] px-4 py-3 font-sans text-[13.5px] font-semibold text-[#374151]"
                     >
                       Rejected alternative
                     </th>
                     <th
                       scope="col"
-                      className="w-[26%] border-b border-[#E2E4E9] px-4 py-3 font-sans text-[13px] font-semibold text-[#1F2937]"
+                      className="w-[33%] border-b border-[#E2E4E9] px-4 py-3 font-sans text-[13.5px] font-semibold text-[#1F2937]"
                     >
-                      Outcome
+                      Rationale
                     </th>
                   </tr>
                 </thead>
@@ -471,24 +439,24 @@ export function BentoCaseStudy({
                       <tr key={row.dimension} className="align-top">
                         <th
                           scope="row"
-                          className={`sticky left-0 z-10 border-r border-[#E2E4E9] bg-[#FFFFFF] px-4 py-3.5 font-sans text-[14px] leading-[1.5] font-semibold text-[#0B0C0E] ${rowBorder}`}
+                          className={`sticky left-0 z-10 border-r border-[#E2E4E9] bg-[#FFFFFF] px-4 py-4 font-sans text-[14.5px] leading-[1.5] font-semibold text-[#0B0C0E] ${rowBorder}`}
                         >
                           {row.dimension}
                         </th>
                         <td
-                          className={`px-4 py-3.5 font-sans text-[14px] leading-[1.55] text-[#1F2937] ${rowBorder}`}
+                          className={`px-4 py-4 font-sans text-[14.5px] leading-[1.55] text-[#1F2937] ${rowBorder}`}
                         >
-                          {row.approach}
+                          {row.chosen}
                         </td>
                         <td
-                          className={`px-4 py-3.5 font-sans text-[14px] leading-[1.55] text-[#4B5563] ${rowBorder}`}
+                          className={`px-4 py-4 font-sans text-[14.5px] leading-[1.55] text-[#374151] ${rowBorder}`}
                         >
-                          {row.alternative}
+                          {row.rejected}
                         </td>
                         <td
-                          className={`px-4 py-3.5 font-sans text-[14px] leading-[1.55] text-[#1F2937] ${rowBorder}`}
+                          className={`px-4 py-4 font-sans text-[14.5px] leading-[1.55] text-[#1F2937] ${rowBorder}`}
                         >
-                          {row.outcome}
+                          {row.rationale}
                         </td>
                       </tr>
                     );

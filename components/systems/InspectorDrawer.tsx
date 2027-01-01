@@ -103,6 +103,8 @@ export function InspectorDrawer({
       ? caseStudy.nodes.findIndex((item) => item.id === node.id)
       : -1;
   const totalNodes = caseStudy?.nodes.length ?? 0;
+  const nodeIndex =
+    currentIndex >= 0 ? String(currentIndex + 1).padStart(2, "0") : "00";
   const prevNode =
     caseStudy && currentIndex > 0 ? caseStudy.nodes[currentIndex - 1] : null;
   const nextNode =
@@ -135,7 +137,7 @@ export function InspectorDrawer({
             <span className="font-sans">
               Node{" "}
               <span className="font-mono text-[12px] tabular-nums">
-                {node?.index ?? "00"}
+                {nodeIndex}
               </span>
             </span>
             <span aria-hidden="true" className="text-[#9CA3AF]">
@@ -146,13 +148,13 @@ export function InspectorDrawer({
 
           <h2
             id={titleId}
-            className="font-display mt-2 text-[clamp(1.25rem,2vw,1.5rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-[#0B0C0E]"
+            className="font-display mt-2 text-[clamp(1.375rem,2.2vw,1.625rem)] leading-[1.12] font-semibold tracking-[-0.025em] text-[#0B0C0E]"
           >
             {node?.label ?? "Decision Inspector"}
           </h2>
 
           {caseStudy ? (
-            <p className="mt-1 font-sans text-[13.5px] text-[#4B5563]">
+            <p className="mt-1 font-sans text-[13.5px] text-[#374151]">
               {caseStudy.organization}
             </p>
           ) : null}
@@ -178,17 +180,13 @@ export function InspectorDrawer({
       <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6 sm:py-6">
         {node ? (
           <>
-            <p className="border-b border-[#E2E4E9] pb-5 font-sans text-[14.5px] leading-[1.6] text-[#374151]">
-              {node.summary}
-            </p>
-
             {/* Screen-reader announcement when stepping through nodes inside modal */}
             <p className="visually-hidden" aria-live="polite">
-              {`Inspecting ${caseStudy?.id ?? ""} node ${node.index} of ${String(totalNodes).padStart(2, "0")}: ${node.label}`}
+              {`Inspecting ${caseStudy?.id ?? ""} node ${nodeIndex} of ${String(totalNodes).padStart(2, "0")}: ${node.label}`}
             </p>
 
             <dl className="divide-y divide-[#E2E4E9]">
-              <div className="py-5">
+              <div className="pb-5">
                 <dt className="flex items-center gap-2 font-sans text-[13.5px] font-medium text-[#A8480E]">
                   <span
                     aria-hidden="true"
@@ -196,7 +194,7 @@ export function InspectorDrawer({
                   />
                   <span>Decision made</span>
                 </dt>
-                <dd className="mt-2.5 font-sans text-[15px] leading-[1.65] text-[#0B0C0E]">
+                <dd className="mt-2.5 font-sans text-[15px] leading-[1.6] text-[#0B0C0E]">
                   {node.decisionMade}
                 </dd>
               </div>
@@ -209,7 +207,7 @@ export function InspectorDrawer({
                   />
                   <span>Alternative rejected</span>
                 </dt>
-                <dd className="mt-2.5 font-sans text-[14.5px] leading-[1.65] text-[#1F2937]">
+                <dd className="mt-2.5 font-sans text-[15px] leading-[1.6] text-[#1F2937]">
                   {node.alternativeRejected}
                 </dd>
               </div>
@@ -222,7 +220,7 @@ export function InspectorDrawer({
                   />
                   <span>Measured impact</span>
                 </dt>
-                <dd className="mt-2.5 border-l-2 border-[var(--accent-precision)] bg-[#F8F9FA] px-3.5 py-3 font-sans text-[14.5px] leading-[1.6] text-[#0B0C0E]">
+                <dd className="mt-2.5 border-l-2 border-[var(--accent-precision)] bg-[#F8F9FA] px-3.5 py-3 font-sans text-[15px] leading-[1.6] text-[#0B0C0E]">
                   {node.measuredImpact}
                 </dd>
               </div>

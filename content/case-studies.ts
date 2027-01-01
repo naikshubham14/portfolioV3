@@ -1,458 +1,332 @@
 export interface DiagramNode {
   id: string;
-  index: string;
   label: string;
   role: string;
-  summary: string;
+  x: number;
+  y: number;
   decisionMade: string;
   alternativeRejected: string;
   measuredImpact: string;
 }
 
-export interface DiagramEdge {
-  from: string;
-  to: string;
-  label?: string;
-  kind?: "primary" | "feedback" | "bypass";
-}
-
-export interface TradeoffRow {
-  dimension: string;
-  approach: string;
-  alternative: string;
-  outcome: string;
-}
-
-export interface CaseStudyMetric {
-  value: string;
-  label: string;
-  detail: string;
-}
-
 export interface CaseStudy {
   id: string;
-  slug: string;
-  badge: string;
   title: string;
   organization: string;
-  timeframe: string;
-  executiveSummary: string;
-  metrics: CaseStudyMetric[];
-  outcomes: string[];
+  badge: string;
+  summary: string;
+  metrics: { value: string; label: string }[];
+  impactBullets: string[];
   nodes: DiagramNode[];
-  edges: DiagramEdge[];
-  tradeoffs: TradeoffRow[];
+  edges: { from: string; to: string; label?: string }[];
+  tradeoffs: {
+    dimension: string;
+    chosen: string;
+    rejected: string;
+    rationale: string;
+  }[];
 }
 
-export const caseStudies: CaseStudy[] = [
+export const CASE_STUDIES: CaseStudy[] = [
   {
     id: "SYS-01",
-    slug: "deterministic-code-context-retrieval",
-    badge: "Patent pending",
-    title: "Deterministic Code-Context Retrieval",
-    organization: "SAP Labs · Joule",
-    timeframe: "Mar 2025 – May 2026",
-    executiveSummary:
-      "Replaced embedding-based code retrieval with a static dependency graph and a deterministic token-budget pruner. Each generation call gets the exact symbols and type contracts it needs, cutting wasted context and improving recall.",
+    title: "SAP Joule: Deterministic Retrieval, Code Gen & Eval Backbone",
+    organization: "SAP Labs · SAP Joule & J4D",
+    badge: "PATENT-PENDING",
+    summary:
+      "Core AI architecture for SAP's enterprise copilot and Joule for Developer (J4D). Unifies Neo4j multi-agent RAG, a patent-pending AST code-context retrieval engine, QLoRA fine-tuned code generation on SAP BTP and Azure, and an MLflow evaluation gate.",
     metrics: [
-      {
-        value: "95% vs. 65%",
-        label: "Retrieval completeness",
-        detail: "Compared to semantic search on internal benchmarks.",
-      },
-      {
-        value: "~60%",
-        label: "Lower token cost",
-        detail: "Per LLM call after pruning and deduplication.",
-      },
+      { value: "95% vs. 65%", label: "Retrieval completeness over semantic search" },
+      { value: "~60%", label: "Token cost reduction per agent call" },
+      { value: "+25%", label: "First-pass code accuracy lift" },
+      { value: "-35%", label: "ECC to S/4HANA migration timeline" },
     ],
-    outcomes: [
-      "Stopped missing transitive types, call-site contracts, and shared interfaces that top-k chunk retrieval routinely dropped.",
-      "Kept latency and token spend predictable by capping graph depth and pruning payloads before calling the model.",
-      "Added offline regression checks on golden intent-to-symbol cases, so retrieval quality can be measured separately from model swaps.",
+    impactBullets: [
+      "Co-invented a patent-pending AST-based code-context retrieval framework that extracts exact code dependencies, preceding similar Copilot Workspace capabilities by 6+ months.",
+      "Built LangChain and LlamaIndex RAG pipelines over Neo4j graph databases to resolve cross-service context across the SAP ecosystem.",
+      "Shipped the FastAPI code generation pipeline for J4D on SAP BTP and Azure, fine-tuning Codestral and StarCoder with QLoRA for domain-specific text-to-code and code-to-code migration.",
+      "Built an MLflow benchmarking harness combining dynamic unit tests, static analysis, and LLM-as-a-judge checks, increasing feature shipping velocity by 15%.",
     ],
     nodes: [
       {
-        id: "sys01-intent-parser",
-        index: "01",
-        label: "Query Intent Parser",
-        role: "Intent",
-        summary: "Turns a developer request into target symbols, edit scope, and constraints.",
+        id: "neo4j-rag",
+        label: "Neo4j Multi-Agent RAG",
+        role: "Ecosystem & Service Context",
+        x: 0,
+        y: 0,
         decisionMade:
-          "Parsed each natural-language prompt into a schema-validated frame with anchor symbols, requested actions, and scope limits before running any lookup.",
+          "Paired LangChain and LlamaIndex agents with a Neo4j knowledge graph to retrieve structured relationships across SAP services and documentation.",
         alternativeRejected:
-          "Embedding raw user prompts for similarity search. Free-form wording mixes action verbs with identifiers, which pulls in files that sound similar with no structural link.",
+          "Flat vector-only indexing, which lost entity relationships and pulled noisy cross-module documentation.",
         measuredImpact:
-          "Removed noisy fan-out at entry and gave the graph resolver fixed seed nodes with repeatable traces.",
+          "Consistent cross-product grounding across the SAP Joule copilot surface.",
       },
       {
-        id: "sys01-ast-resolver",
-        index: "02",
-        label: "AST & Symbol Graph Resolver",
-        role: "Graph",
-        summary: "Follows parsed syntax and reference edges to collect full dependency closures.",
+        id: "ast-retrieval",
+        label: "AST Dependency Retrieval",
+        role: "Patent-Pending Context Engine",
+        x: 1,
+        y: 0,
         decisionMade:
-          "Resolved context using static AST parsing and typed edges for declarations, callers, signatures, and referenced schemas.",
+          "Parsed legacy and enterprise codebases into AST dependency graphs, then pruned irrelevant branches before assembling the prompt payload.",
         alternativeRejected:
-          "Hybrid BM25 plus dense vector chunking with overlapping token windows. Text chunks often split signatures from their type definitions and drop indirect cross-file links.",
+          "Grep-based pattern matching and semantic chunking, both of which missed cross-file symbols and bloated prompts with irrelevant snippets.",
         measuredImpact:
-          "Lifted retrieval completeness from 65% to 95% compared to the semantic search baseline because referenced contracts arrived with their call sites.",
+          "95% retrieval completeness (up from 65% semantic baseline), ~60% fewer tokens per agent call, and +25% first-pass code accuracy.",
       },
       {
-        id: "sys01-context-pruner",
-        index: "03",
-        label: "Deterministic Context Pruner",
-        role: "Pruner",
-        summary: "Ranks symbols and trims distant bodies to stay inside a strict token budget.",
+        id: "j4d-peft",
+        label: "J4D Code Gen (QLoRA)",
+        role: "FastAPI · SAP BTP & Azure",
+        x: 2,
+        y: 0,
         decisionMade:
-          "Scored nodes by graph distance and edit intent. Kept full code bodies for edit targets and collapsed distant dependencies to minimal typed signatures.",
+          "Fine-tuned open-source code models (Codestral, StarCoder) with QLoRA on curated SAP migration datasets and served them via FastAPI on SAP BTP and Azure.",
         alternativeRejected:
-          "Sending whole files into long-context models or adding a second LLM reranker call. Both add latency, raise cost per call, and fill the prompt with unrelated boilerplate.",
+          "Prompting general-purpose frontier APIs alone, which struggled with proprietary ECC and S/4HANA syntax and raised enterprise data privacy and unit-cost concerns.",
         measuredImpact:
-          "Cut token cost by ~60% per LLM call while keeping the required types and signatures inside fixed prompt budgets.",
+          "Cut legacy ECC to S/4HANA migration timelines by 35% with predictable inference cost and data control.",
       },
       {
-        id: "sys01-llm-synthesis",
-        index: "04",
-        label: "LLM Synthesis",
-        role: "Synthesis",
-        summary: "Generates code changes grounded in the verified symbol package.",
+        id: "mlflow-eval",
+        label: "MLflow Eval & Test Gate",
+        role: "Static, Dynamic & Judge Checks",
+        x: 3,
+        y: 0,
         decisionMade:
-          "Passed the pruned, deterministically ordered context into synthesis with explicit symbol-grounding instructions so outputs stay reproducible across model versions.",
+          "Automated quality validation in MLflow by chaining static analysis, dynamic unit test execution, and LLM-as-a-judge scoring on every model and prompt change.",
         alternativeRejected:
-          "Multi-turn file-browsing agent loops where the model requests files on demand. Open-ended loops multiply round trips and create inconsistent failure paths.",
+          "Manual spot-checking by senior engineers, which slowed releases and let subtle regressions slip into production.",
         measuredImpact:
-          "Reduced missing-symbol hallucinations and made prompt assembly reproducible for debugging and regression tests.",
-      },
-      {
-        id: "sys01-eval-harness",
-        index: "05",
-        label: "Automated Eval Harness",
-        role: "Eval",
-        summary: "Checks completeness, token usage, and output validity on golden fixtures.",
-        decisionMade:
-          "Split retrieval checks (symbol recall, closure completeness, token budget) from generation checks so failures point straight to the broken stage.",
-        alternativeRejected:
-          "Relying on manual spot-checks or a single LLM-as-judge pass/fail score. End-to-end labels hide whether a failure came from missing context or weak generation.",
-        measuredImpact:
-          "Allowed automated regression gates on parser, pruner, and model changes using metrics tied directly to latency and token spend.",
+          "Improved feature shipping velocity by 15% while catching broken generated code before deployment.",
       },
     ],
     edges: [
-      { from: "sys01-intent-parser", to: "sys01-ast-resolver", kind: "primary" },
-      { from: "sys01-ast-resolver", to: "sys01-context-pruner", kind: "primary" },
-      { from: "sys01-context-pruner", to: "sys01-llm-synthesis", kind: "primary" },
-      { from: "sys01-llm-synthesis", to: "sys01-eval-harness", kind: "primary" },
-      {
-        from: "sys01-eval-harness",
-        to: "sys01-ast-resolver",
-        label: "Regression feedback loop",
-        kind: "feedback",
-      },
+      { from: "neo4j-rag", to: "ast-retrieval", label: "Scoped intent" },
+      { from: "ast-retrieval", to: "j4d-peft", label: "Pruned AST context" },
+      { from: "j4d-peft", to: "mlflow-eval", label: "Candidate code" },
     ],
     tradeoffs: [
       {
-        dimension: "Latency vs. completeness",
-        approach: "Bounded static AST traversal with signature-only fallback for distant edges.",
-        alternative: "Unbounded multi-hop agent browsing or deep recursive file expansion.",
-        outcome: "95% completeness inside fixed retrieval latency without runaway hops.",
+        dimension: "Context Completeness vs. Token Spend",
+        chosen: "AST dependency traversal with strict branch pruning",
+        rejected: "Top-k semantic chunk retrieval",
+        rationale:
+          "Semantic search either missed indirect cross-file definitions or stuffed the context window. Pruning the AST graph kept required symbols while cutting tokens by ~60%.",
       },
       {
-        dimension: "Cost vs. context quality",
-        approach: "Structural pruning before synthesis, keeping full bodies only for edit targets.",
-        alternative: "Packing full candidate files into long-context prompts on every call.",
-        outcome: "~60% lower token cost per LLM call while preserving required type contracts.",
+        dimension: "Domain Accuracy vs. Hosting Overhead",
+        chosen: "QLoRA fine-tuned Codestral & StarCoder on BTP/Azure",
+        rejected: "Zero-shot frontier model APIs",
+        rationale:
+          "Managing self-hosted adapters added MLOps work, but it solved SAP-specific syntax hallucinations and kept proprietary enterprise code inside approved cloud boundaries.",
       },
       {
-        dimension: "Determinism vs. recall",
-        approach: "Typed symbol-graph resolution anchored by parsed query intent.",
-        alternative: "Dense vector similarity over overlapping text chunks.",
-        outcome: "Repeatable context assembly with clear root-cause traces when an edge is missing.",
-      },
-      {
-        dimension: "Operational complexity",
-        approach: "Incremental AST and symbol indexing tied to repository updates.",
-        alternative: "Embedding pipeline over raw source text with no parser.",
-        outcome: "More indexing work up front in exchange for simpler debugging and lower runtime LLM spend.",
+        dimension: "Release Speed vs. Eval Rigor",
+        chosen: "Layered MLflow gate (static analysis + unit tests + LLM judge)",
+        rejected: "LLM-as-a-judge alone",
+        rationale:
+          "LLM judges miss compiler and runtime bugs. Running deterministic static checks and unit tests first kept false positives low and sped up shipping by 15%.",
       },
     ],
   },
   {
     id: "SYS-02",
-    slug: "zero-to-one-ai-platform-infrastructure",
-    badge: "Production",
-    title: "0-to-1 AI Product Delivery & Platform Infrastructure",
-    organization: "Toast · Ads & Insights",
-    timeframe: "May 2026 – Present",
-    executiveSummary:
-      "Built 0-to-1 AI features inside Toast Ads & Insights and strengthened the shared Toast IQ platform underneath them. Standardized execution contracts, policy checks, and evaluation pipelines so product teams can ship agent workflows using the same tested foundation.",
+    title: "Autonomous Ads Campaign Agent",
+    organization: "Toast · Ads & Benchmarking",
+    badge: "0 → 1 PRODUCTION",
+    summary:
+      "An autonomous multi-stage agent for Toast Ads that handles customer onboarding, competitor research, ad copy generation, and campaign tuning across Google and Meta without manual agency setup.",
     metrics: [
-      {
-        value: "0 → 1",
-        label: "Production delivery",
-        detail: "Owned problem framing, architecture, and rollout.",
-      },
-      {
-        value: "Shared spec",
-        label: "Reusable agent patterns",
-        detail: "Common tool and execution contracts across Toast IQ.",
-      },
-      {
-        value: "Gate-first",
-        label: "Checks before render",
-        detail: "Schema, policy, and grounding checks run inline.",
-      },
+      { value: "2h → 15m", label: "Campaign onboarding & launch time" },
+      { value: "2", label: "Live ad networks (Google & Meta)" },
+      { value: "0 → 1", label: "Roadmap through production launch" },
     ],
-    outcomes: [
-      "Moved scattered prompt prototypes onto one execution contract with typed tool schemas, timeouts, and fallback states.",
-      "Placed policy validation and factual grounding checks in the runtime path so unsupported claims stay off merchant screens.",
-      "Shared Toast IQ evaluation benchmarks across teams, turning subjective demo reviews into concrete release checks.",
+    impactBullets: [
+      "Led AI feature strategy and end-to-end engineering delivery for Toast Ads from initial roadmap through production rollout.",
+      "Automated customer onboarding, local competitor research, and campaign tuning across Google and Meta, cutting setup time from ~2 hours to ~15 minutes.",
+      "Built policy compliance and hallucination guardrails so generated ad copy stays accurate to restaurant menus and ad network rules before spend goes live.",
+      "Contributed reusable patterns back to Toast IQ, the company's shared AI infrastructure and engineering practice.",
     ],
     nodes: [
       {
-        id: "sys02-signal-ingestion",
-        index: "01",
-        label: "Business Signal Ingestion",
-        role: "Ingest",
-        summary: "Turns ads, performance, and merchant data into typed read contracts.",
+        id: "onboarding",
+        label: "Merchant Onboarding",
+        role: "Profile & Goal Extraction",
+        x: 0,
+        y: 0,
         decisionMade:
-          "Exposed domain metrics through versioned signal adapters that check freshness, units, and tenant scoping before an agent run starts.",
+          "Structured merchant inputs, location context, and campaign objectives into a typed state schema before any agent step runs.",
         alternativeRejected:
-          "Letting agents run ad-hoc SQL or call raw analytics endpoints. Open queries risk tenant-boundary bugs, mismatched aggregations, and brittle prompt coupling.",
+          "Free-form conversational prompting from raw inputs, which produced inconsistent targeting parameters across restaurants.",
         measuredImpact:
-          "Separated AI workflows from warehouse schema changes and gave Ads & Insights features one auditable data boundary.",
+          "Eliminated repetitive manual intake forms and kicked off automated campaign builds in minutes.",
       },
       {
-        id: "sys02-orchestrator",
-        index: "02",
-        label: "Multi-Agent Orchestrator",
-        role: "Orchestrate",
-        summary: "Runs planning, retrieval, and synthesis steps through explicit state.",
+        id: "competitor-research",
+        label: "Competitor Research",
+        role: "Local Market Signals",
+        x: 1,
+        y: 0,
         decisionMade:
-          "Used a bounded state machine with reusable step templates, per-tool budgets, and structured handoffs shared across Toast IQ teams.",
+          "Used dedicated tool-calling steps to pull local competitor positioning and category signals into a concise brief.",
         alternativeRejected:
-          "Open-ended agent swarms passing natural-language messages back and forth. Free-form delegation hides execution order and drives unpredictable tail latency.",
+          "Relying on static model knowledge, which lacked accurate local restaurant competition and current promotions.",
         measuredImpact:
-          "Made every run inspectable step by step and let multiple product engineers reuse the same reliability controls for 0-to-1 launches.",
+          "Grounded targeting and messaging in each restaurant's actual local market.",
       },
       {
-        id: "sys02-policy-gate",
-        index: "03",
-        label: "Guardrails & Policy Gate",
-        role: "Guardrails",
-        summary: "Checks schema shape, cited numbers, and domain rules before output.",
+        id: "campaign-tuning",
+        label: "Ad & Budget Tuning",
+        role: "Copy, Targeting & Bidding",
+        x: 2,
+        y: 0,
         decisionMade:
-          "Ran deterministic validators after generation to verify JSON schemas, cited metrics, and business rules, falling back to safe structured copy when a check fails.",
+          "Generated channel-specific ad variants and structured budget allocations tailored separately for Google and Meta formats.",
         alternativeRejected:
-          "Depending only on system-prompt instructions to stop hallucinations or off-policy claims. Prompt compliance drifts silently on edge cases and model upgrades.",
+          "One-size-fits-all ad templates that ignored platform character limits, asset ratios, and bidding mechanics.",
         measuredImpact:
-          "Blocked ungrounded claims from reaching merchant surfaces and kept failure states clear and recoverable.",
+          "Replaced ~2 hours of manual campaign configuration with a ~15-minute automated workflow.",
       },
       {
-        id: "sys02-eval-pipeline",
-        index: "04",
-        label: "Toast IQ Eval Pipeline",
-        role: "Evaluate",
-        summary: "Runs task rubrics, latency budgets, and regression comparisons.",
+        id: "policy-guardrails",
+        label: "Policy & Hallucination Gate",
+        role: "Pre-Launch Verification",
+        x: 3,
+        y: 0,
         decisionMade:
-          "Built shared evaluation suites covering accuracy, policy pass rates, tool-call precision, and latency percentiles across curated domain scenarios.",
+          "Added deterministic checks and automated policy verification to validate menu claims, restricted terms, and ad network guidelines before publishing.",
         alternativeRejected:
-          "Per-team spreadsheets and last-minute manual QA before launch. Ad-hoc checks slow down reviews across teams and miss regressions after release.",
+          "Direct agent-to-API publishing without a verification gate, which risked ad rejections or hallucinated offers.",
         measuredImpact:
-          "Gave teams a shared release bar and shortened feedback cycles when tuning prompts, tools, or model tiers.",
+          "Protected merchant ad spend and prevented non-compliant copy from reaching Google or Meta review queues.",
       },
       {
-        id: "sys02-product-surface",
-        index: "05",
-        label: "Product Surface",
-        role: "Surface",
-        summary: "Streams progressive recommendations with supporting evidence and telemetry.",
+        id: "ad-launch",
+        label: "Google & Meta Launch",
+        role: "Campaign Execution",
+        x: 4,
+        y: 0,
         decisionMade:
-          "Built UI contracts around progressive loading states, source references, and clear degraded states connected to user-action telemetry.",
+          "Mapped validated campaign specs directly to Google and Meta launch APIs with structured error handling and rollback states.",
         alternativeRejected:
-          "Blocking spinners waiting on one large response or raw chat logs disconnected from workflow actions. Slow, opaque UI erodes trust in merchant tools.",
+          "Exporting manual spreadsheets for ops teams to upload by hand.",
         measuredImpact:
-          "Shipped responsive 0-to-1 product views where real usage signals feed back into test datasets.",
+          "Delivered true end-to-end launch automation in ~15 minutes per merchant.",
       },
     ],
     edges: [
-      { from: "sys02-signal-ingestion", to: "sys02-orchestrator", kind: "primary" },
-      { from: "sys02-orchestrator", to: "sys02-policy-gate", kind: "primary" },
-      { from: "sys02-policy-gate", to: "sys02-eval-pipeline", kind: "primary" },
-      { from: "sys02-eval-pipeline", to: "sys02-product-surface", kind: "primary" },
-      {
-        from: "sys02-eval-pipeline",
-        to: "sys02-orchestrator",
-        label: "Release benchmark gate",
-        kind: "feedback",
-      },
+      { from: "onboarding", to: "competitor-research", label: "Merchant state" },
+      { from: "competitor-research", to: "campaign-tuning", label: "Market brief" },
+      { from: "campaign-tuning", to: "policy-guardrails", label: "Draft creatives" },
+      { from: "policy-guardrails", to: "ad-launch", label: "Verified payload" },
     ],
     tradeoffs: [
       {
-        dimension: "Team velocity vs. governance",
-        approach: "Shared execution contracts and eval templates adopted early.",
-        alternative: "Each feature team maintaining its own prompt scripts.",
-        outcome: "More design work up front in exchange for consistent behavior across 0-to-1 launches.",
+        dimension: "Autonomy vs. Brand & Policy Safety",
+        chosen: "Hard pre-launch compliance and hallucination gate",
+        rejected: "Unchecked end-to-end agent execution",
+        rationale:
+          "Ad platforms penalize policy violations and restaurants cannot run ads with invented menu items. A strict verification gate added slight latency but made full automation safe.",
       },
       {
-        dimension: "Flexibility vs. reliability",
-        approach: "Bounded state-machine steps with typed tool inputs and fallback handlers.",
-        alternative: "Open-ended multi-agent loops with dynamic planning.",
-        outcome: "Clear execution traces, strict tenant scoping, and debuggable failures.",
-      },
-      {
-        dimension: "Latency vs. guardrail depth",
-        approach: "Fast schema and number checks inline; full rubric evals offline.",
-        alternative: "Heavy LLM-judge checks blocking every live user request.",
-        outcome: "Hard safety checks enforced on the live path without slowing down interactive responses.",
-      },
-      {
-        dimension: "Operational complexity",
-        approach: "Versioned signal adapters kept separate from warehouse tables and UI code.",
-        alternative: "Direct prompt-to-database queries inside feature controllers.",
-        outcome: "Smaller blast radius when product views or upstream data schemas change.",
+        dimension: "Setup Speed vs. Manual Granularity",
+        chosen: "Opinionated defaults tuned automatically for Google and Meta",
+        rejected: "Exposing every raw ad-manager knob during onboarding",
+        rationale:
+          "Most restaurant operators want working campaigns fast. Automating the 80% configuration path dropped setup from ~2 hours to ~15 minutes.",
       },
     ],
   },
   {
     id: "SYS-03",
-    slug: "self-hosted-multi-model-agent-routing",
-    badge: "Personal lab",
-    title: "Self-Hosted Multi-Model Agent Routing",
-    organization: "Personal Lab",
-    timeframe: "Ongoing · Reference blueprint",
-    executiveSummary:
-      "A vendor-neutral, containerized routing setup designed to avoid paying frontier model prices for simple tasks. Fast classification and explicit confidence checks keep routine work on local Tier 1 models and send harder prompts to cloud models with full trace history.",
+    title: "Enterprise Website RAG & Regulatory Approval Platform",
+    organization: "Accenture · ATCI Data & AI Studio",
+    badge: "ENTERPRISE NLP",
+    summary:
+      "A unified enterprise marketing and web platform combining custom HTML parsing into a vector knowledge base for RAG search with an automated regulatory content approval workflow.",
     metrics: [
-      {
-        value: "Sub-second",
-        label: "Local routing target",
-        detail: "Fast local path for classification and routine requests.",
-      },
-      {
-        value: "2-tier",
-        label: "Rule-based escalation",
-        detail: "Schema and complexity thresholds trigger cloud fallbacks.",
-      },
-      {
-        value: "Local-first",
-        label: "Self-hosted traces",
-        detail: "OpenTelemetry records route choice, latency, and cost.",
-      },
+      { value: "4h → 2.5h", label: "Regulatory approval time per page" },
+      { value: "-15%", label: "User search time via RAG agent" },
     ],
-    outcomes: [
-      "Kept application code independent of model vendors behind one OpenAI-compatible gateway and declarative tier rules.",
-      "Avoided quiet quality drops by routing ambiguous, failing, or multi-step prompts to a frontier tier.",
-      "Captured local and cloud runs in one trace store showing route reason, token count, and fallback cause.",
+    impactBullets: [
+      "Built custom parsing algorithms to convert complex enterprise web pages into clean, structured chunks inside an indexed vector database.",
+      "Powered a production RAG chat agent on top of that knowledge base, reducing user search time by 15% and improving retention.",
+      "Implemented and deployed a regulatory content approval workflow so compliance reviewers could evaluate and sign off on campaign pages in 2.5 hours instead of 4 hours.",
     ],
     nodes: [
       {
-        id: "sys03-classifier",
-        index: "01",
-        label: "Request Classifier",
-        role: "Classify",
-        summary: "Scores task complexity, payload shape, and privacy tags using light rules.",
+        id: "custom-parser",
+        label: "Custom Web Parser",
+        role: "DOM Cleaning & Chunking",
+        x: 0,
+        y: 0,
         decisionMade:
-          "Combined deterministic rules (payload shape, tool needs, privacy tags) with a small local classifier before calling any generative model.",
+          "Wrote custom parsing logic to strip navigation boilerplate, preserve section hierarchy, and keep tables and disclaimers intact.",
         alternativeRejected:
-          "Calling a frontier model on every request just to pick a cheaper model. That extra round trip wipes out the latency and cost benefit of tiering.",
+          "Off-the-shelf web scrapers with naive fixed-size text chunking, which mixed header/footer noise into embeddings.",
         measuredImpact:
-          "Kept routing overhead low and ensured local-only requests never leave the container boundary.",
+          "Cleaner retrieval chunks with far fewer irrelevant citations in the chat agent.",
       },
       {
-        id: "sys03-tier1-model",
-        index: "02",
-        label: "Tier 1 Fast Model",
-        role: "Tier 1",
-        summary: "Handles extraction, labeling, and formatting locally at low cost.",
+        id: "vector-kb",
+        label: "Indexed Vector Knowledge Base",
+        role: "Semantic & Metadata Store",
+        x: 1,
+        y: 0,
         decisionMade:
-          "Ran a compact, quantized self-hosted model inside a container for routine tasks with narrow output schemas.",
+          "Indexed parsed enterprise pages with page-level metadata and version tags so retrieval stayed synced with live site updates.",
         alternativeRejected:
-          "Sending all traffic to one top-tier reasoning API. That wastes budget on simple actions and ties local UI speed to external network jitter.",
+          "Keyword search over raw CMS exports, which failed on natural-language customer queries.",
         measuredImpact:
-          "Moved high-volume routine work onto predictable local compute targeting sub-second responses.",
+          "Supported fast semantic lookup across the full enterprise site.",
       },
       {
-        id: "sys03-confidence-gate",
-        index: "03",
-        label: "Confidence & Complexity Gate",
-        role: "Gate",
-        summary: "Checks schema validity, empty fields, and complexity rules.",
+        id: "rag-agent",
+        label: "RAG Chat Agent",
+        role: "User Discovery Surface",
+        x: 2,
+        y: 0,
         decisionMade:
-          "Validated Tier 1 outputs with strict JSON schemas, empty-field checks, and explicit complexity thresholds to decide pass-through or escalation.",
+          "Grounded conversational answers strictly in the indexed enterprise pages with direct links back to source sections.",
         alternativeRejected:
-          "Trusting small-model outputs blindly or asking the same model to grade its own answer. Small models frequently overestimate their confidence on unfamiliar prompts.",
+          "Static FAQ bots that broke whenever campaign pages or product terms changed.",
         measuredImpact:
-          "Made escalation a traceable rule check so hard edge cases fail safe into the stronger tier.",
+          "Reduced user search time by 15% and improved repeat user retention.",
       },
       {
-        id: "sys03-escalation-router",
-        index: "04",
-        label: "Escalation Router",
-        role: "Frontier",
-        summary: "Sends failing or multi-step tasks to cloud reasoning models with timeouts.",
+        id: "reg-approval",
+        label: "Regulatory Approval Workflow",
+        role: "Compliance Review Gate",
+        x: 3,
+        y: 0,
         decisionMade:
-          "Forwarded escalated requests with structured diagnostic context and circuit breakers to configurable cloud providers.",
+          "Built a structured review and approval interface allowing regulatory approvers to inspect, flag, and sign off on campaign pages before publication.",
         alternativeRejected:
-          "Hardcoding one cloud SDK across services or retrying weak Tier 1 prompts in a loop. Repeat retries burn latency without fixing capability limits.",
+          "Manual back-and-forth over emails and static document markups.",
         measuredImpact:
-          "Kept frontier quality available for hard queries while capping external API spend and letting providers swap cleanly.",
-      },
-      {
-        id: "sys03-telemetry",
-        index: "05",
-        label: "Containerized Telemetry",
-        role: "Observe",
-        summary: "Records route decisions, escalation causes, latency, and token spend.",
-        decisionMade:
-          "Instrumented each hop with OpenTelemetry spans covering classifier verdict, tier run, gate reason, token usage, and wall-clock time.",
-        alternativeRejected:
-          "Reading scattered container logs next to delayed vendor billing dashboards. Monthly totals show up too late to explain why one prompt class spiked.",
-        measuredImpact:
-          "Made threshold tuning evidence-based so escalation rules can tighten safely as local models improve.",
+          "Cut regulatory approval time from 4 hours down to 2.5 hours per page.",
       },
     ],
     edges: [
-      { from: "sys03-classifier", to: "sys03-tier1-model", kind: "primary" },
-      { from: "sys03-tier1-model", to: "sys03-confidence-gate", kind: "primary" },
-      {
-        from: "sys03-confidence-gate",
-        to: "sys03-escalation-router",
-        label: "Escalate",
-        kind: "primary",
-      },
-      { from: "sys03-escalation-router", to: "sys03-telemetry", kind: "primary" },
-      {
-        from: "sys03-confidence-gate",
-        to: "sys03-telemetry",
-        label: "Fast path",
-        kind: "bypass",
-      },
+      { from: "custom-parser", to: "vector-kb", label: "Clean chunks" },
+      { from: "vector-kb", to: "rag-agent", label: "Retrieved context" },
+      { from: "custom-parser", to: "reg-approval", label: "Campaign draft" },
     ],
     tradeoffs: [
       {
-        dimension: "Latency vs. quality ceiling",
-        approach: "Fast local Tier 1 execution with rule-based escalation to frontier models.",
-        alternative: "One top-tier reasoning model handling every request.",
-        outcome: "Sub-second routing target for routine work while keeping frontier depth for complex prompts.",
+        dimension: "Parsing Effort vs. Retrieval Quality",
+        chosen: "Custom site-aware parsing rules",
+        rejected: "Generic HTML-to-text loaders",
+        rationale:
+          "Enterprise marketing sites are full of nested modals, menus, and legal footers. Investing upfront in custom parsing paid off directly in RAG answer quality.",
       },
       {
-        dimension: "Cost vs. accuracy",
-        approach: "Schema and complexity checks trigger paid cloud calls only when needed.",
-        alternative: "Sending every call to a cloud API or running local-only with no fallback.",
-        outcome: "Lower inference spend without pushing fragile small-model answers on hard queries.",
-      },
-      {
-        dimension: "Portability vs. managed ease",
-        approach: "Vendor-neutral containerized router behind one standard API contract.",
-        alternative: "Tight coupling to one provider's hosted agent runtime.",
-        outcome: "Easy provider swaps and local privacy in exchange for running the containers.",
-      },
-      {
-        dimension: "Operational complexity",
-        approach: "Unified OpenTelemetry spans capturing every route choice inside the compose stack.",
-        alternative: "Ad-hoc stdout logs paired with delayed cloud billing reports.",
-        outcome: "More setup up front in exchange for clear root-cause traces when tuning thresholds.",
+        dimension: "Automation vs. Regulatory Sign-Off",
+        chosen: "Human-in-the-loop approval workflow with structured diffing",
+        rejected: "Automated publishing without compliance sign-off",
+        rationale:
+          "Regulated enterprise content requires an auditable human decision. Streamlining the review UX cut 90 minutes per page without sacrificing compliance.",
       },
     ],
   },

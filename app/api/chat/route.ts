@@ -9,7 +9,8 @@ import {
   type UIMessage,
 } from "ai";
 import { z } from "zod";
-import { buildSystemPrompt, MAX_INPUT_CHARS } from "@/content/ai-context";
+import { SHUBHAM_AI_SYSTEM_PROMPT } from "@/content/ai-context";
+import { MAX_INPUT_CHARS } from "@/content/site-config";
 
 export const maxDuration = 30;
 
@@ -369,7 +370,8 @@ export async function POST(req: Request): Promise<Response> {
 
     const result = streamText({
       model: resolved.model,
-      instructions: buildSystemPrompt(),
+      // AI SDK v7 uses `instructions` as the non-deprecated `system` prompt parameter.
+      instructions: SHUBHAM_AI_SYSTEM_PROMPT,
       messages: modelMessages,
       maxOutputTokens: MAX_OUTPUT_TOKENS,
       ...(isGroqGptOss

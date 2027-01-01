@@ -97,9 +97,9 @@ export function Hero({ scrollProgress }: HeroProps) {
       <div className="relative z-10 mx-auto w-full max-w-[1360px] px-5 sm:px-10 lg:px-12">
         <motion.div
           style={prefersReducedMotion ? undefined : { y: copyParallaxY }}
-          className="flex max-w-[650px] flex-col"
+          className="flex max-w-[760px] flex-col"
         >
-          <p className="anim-machined-rise mb-6 flex items-center gap-2.5 font-sans text-[14px] font-medium text-[#D1D5DB]">
+          <p className="anim-machined-rise mb-6 flex items-center gap-2.5 font-sans text-[14.5px] font-medium text-[#D1D5DB]">
             <span
               className="anim-status-pulse relative inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-precision)]"
               aria-hidden="true"
@@ -107,29 +107,25 @@ export function Hero({ scrollProgress }: HeroProps) {
             <span>{heroContent.eyebrow}</span>
           </p>
 
-          <h1 className="anim-machined-rise anim-machined-delay-1 font-display max-w-[14ch] text-[clamp(2.75rem,5.8vw,4.85rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-[#F4F4F6]">
+          <h1 className="anim-machined-rise anim-machined-delay-1 font-display max-w-[13ch] text-[clamp(3.25rem,6.5vw,5.75rem)] leading-[0.94] font-semibold tracking-[-0.04em] text-[#F4F4F6]">
             {heroContent.headline}
           </h1>
 
-          <p className="anim-machined-rise anim-machined-delay-2 mt-6 max-w-[56ch] text-[clamp(1.025rem,1.35vw,1.175rem)] leading-[1.65] font-normal text-[#D1D5DB]">
+          <p className="anim-machined-rise anim-machined-delay-2 mt-7 max-w-[56ch] text-[clamp(1rem,1.25vw,1.125rem)] leading-[1.6] font-normal text-[#D1D5DB]">
             {heroContent.subheadline}
           </p>
 
-          {/* 3-Cell Metric Strip with mono reserved strictly for numbers */}
-          <dl className="anim-machined-rise anim-machined-delay-3 mt-10 grid grid-cols-1 border border-white/12 bg-[#0E0F13]/78 backdrop-blur-sm sm:grid-cols-3">
-            {heroContent.metrics.map((metric, idx) => (
+          {/* 3-Cell Metric Strip with oversized architectural Space Grotesk numerals */}
+          <dl className="anim-machined-rise anim-machined-delay-3 mt-10 grid max-w-[760px] grid-cols-1 gap-px border border-white/12 bg-white/12 backdrop-blur-sm sm:grid-cols-[1.25fr_0.85fr_1.05fr]">
+            {heroContent.metrics.map((metric) => (
               <div
                 key={metric.value}
-                className={`group flex flex-col justify-between gap-2 p-5 transition-colors duration-200 hover:bg-white/[0.03] ${
-                  idx > 0
-                    ? "border-t border-white/10 sm:border-t-0 sm:border-l"
-                    : ""
-                }`}
+                className="group flex flex-col justify-between gap-2.5 bg-[#0E0F13]/85 p-5 transition-colors duration-200 hover:bg-[#13151B]/90"
               >
                 <dt className="order-2 font-sans text-[13.5px] leading-[1.45] font-normal text-[#D1D5DB]">
                   {metric.label}
                 </dt>
-                <dd className="order-1 font-mono text-[clamp(1.25rem,1.9vw,1.5rem)] font-medium tracking-[-0.02em] text-[#F4F4F6] tabular-nums transition-transform duration-200 ease-[var(--ease-machined)] group-hover:translate-x-0.5">
+                <dd className="order-1 font-display whitespace-nowrap text-[clamp(2rem,2.4vw,2.5rem)] leading-[1.02] font-semibold tracking-[-0.03em] text-[#F4F4F6] tabular-nums transition-transform duration-200 ease-[var(--ease-machined)] group-hover:translate-x-0.5">
                   {metric.value}
                 </dd>
               </div>

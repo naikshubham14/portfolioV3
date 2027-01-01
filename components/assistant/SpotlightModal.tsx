@@ -24,9 +24,14 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { MAX_INPUT_CHARS, STARTER_PROMPTS } from "@/content/ai-context";
-import { siteConfig } from "@/content/site-config";
+import { MAX_INPUT_CHARS, siteConfig } from "@/content/site-config";
 import { useSpotlight } from "./SpotlightProvider";
+
+const STARTER_PROMPTS = [
+  "How did the SAP AST retrieval engine hit 95% completeness and cut tokens by 60%?",
+  "Walk through the Toast autonomous ads agent that cut setup from 2 hours to 15 minutes.",
+  "What is Shubham's background across Toast, SAP Joule, and Accenture?",
+] as const;
 
 type ParsedErrorKind = "not_configured" | "rate_limit" | "validation" | "generic";
 
@@ -491,8 +496,8 @@ export function SpotlightModal() {
                 Context: Toast, SAP Joule, and Accenture
               </p>
               <p className="max-w-[56ch] text-[14.5px] leading-relaxed text-[#D1D5DB]">
-                Ask about {siteConfig.name}&apos;s deterministic retrieval architecture,
-                0-to-1 AI product delivery scope, or advisory and mentorship availability.
+                Ask about {siteConfig.name}&apos;s AST retrieval engine, autonomous ads
+                campaign agent, or career history across Toast, SAP Joule, and Accenture.
               </p>
             </div>
 
@@ -737,7 +742,7 @@ export function SpotlightModal() {
             disabled={isBusy}
             aria-invalid={hasErrorBanner && (isOverLimit || Boolean(clientError)) ? true : undefined}
             aria-describedby={describedByIds}
-            placeholder="Ask about SYS-01, Toast scope, or advisory…"
+            placeholder="Ask about SYS-01, SYS-02, SYS-03, or advisory..."
             className="min-h-[48px] max-h-[120px] min-w-0 flex-1 resize-none rounded-none border border-white/12 bg-[#111216] px-3 py-2 text-[14.5px] leading-snug text-[#F4F4F6] placeholder:text-[#9CA3AF] focus:border-[#C85A17] focus:outline-none disabled:opacity-60"
           />
           <button
