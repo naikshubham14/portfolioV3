@@ -13,6 +13,7 @@ export interface WritingEntry {
   takeaway: string;
   category: WritingCategory;
   format: WritingFormat;
+  lengthLabel: string;
   url: string;
 }
 
@@ -40,6 +41,7 @@ export const writingEntries: WritingEntry[] = [
       "Why fixed-token embeddings miss cross-file call sites, and how graph traversal raised code-context completeness from 65% to 95%.",
     category: "Retrieval",
     format: "Deep dive",
+    lengthLabel: "6 min read",
     // TODO: Replace with exact LinkedIn post URL
     url: "https://linkedin.com/in/shubham-rajan-naik",
   },
@@ -52,6 +54,7 @@ export const writingEntries: WritingEntry[] = [
       "Route routine steps to compact models, prune dead tool traces before synthesis, and save frontier reasoning for ambiguous branches.",
     category: "Production agents",
     format: "Carousel",
+    lengthLabel: "10 slides",
     // TODO: Replace with exact LinkedIn post URL
     url: "https://linkedin.com/in/shubham-rajan-naik",
   },
@@ -64,6 +67,7 @@ export const writingEntries: WritingEntry[] = [
       "Pairing deterministic assertions with calibrated rubric judges so prompt and retrieval changes cannot slip past CI.",
     category: "Evals",
     format: "Deep dive",
+    lengthLabel: "7 min read",
     // TODO: Replace with exact LinkedIn post URL
     url: "https://linkedin.com/in/shubham-rajan-naik",
   },
@@ -76,6 +80,7 @@ export const writingEntries: WritingEntry[] = [
       "Enforcing schema contracts, least-privilege tool scopes, and reversible checkpoints outside the model context.",
     category: "AI safety",
     format: "Carousel",
+    lengthLabel: "8 slides",
     // TODO: Replace with exact LinkedIn post URL
     url: "https://linkedin.com/in/shubham-rajan-naik",
   },
@@ -88,6 +93,7 @@ export const writingEntries: WritingEntry[] = [
       "Hard-negative mining on domain jargon and real query logs often beats a 4× jump in general embedding dimensionality.",
     category: "Retrieval",
     format: "Carousel",
+    lengthLabel: "9 slides",
     // TODO: Replace with exact LinkedIn post URL
     url: "https://linkedin.com/in/shubham-rajan-naik",
   },
@@ -100,6 +106,7 @@ export const writingEntries: WritingEntry[] = [
       "The traces, retry budgets, fallbacks, and handoff contracts an agent needs before it serves real traffic.",
     category: "Production agents",
     format: "Deep dive",
+    lengthLabel: "6 min read",
     // TODO: Replace with exact LinkedIn post URL
     url: "https://linkedin.com/in/shubham-rajan-naik",
   },

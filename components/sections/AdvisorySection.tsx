@@ -10,13 +10,11 @@ import {
   Copy,
   Download,
 } from "lucide-react";
-import {
-  careerTimeline,
-  operatingPrinciples,
-  siteConfig,
-} from "@/content/site-config";
+import { operatingPrinciples, siteConfig } from "@/content/site-config";
 import { MACHINED_EASE, viewportOnce } from "@/lib/motion";
 import { useResume } from "@/components/layout/ResumeModal";
+import { AboutSection } from "@/components/sections/AboutSection";
+import { CrosshairCanvas } from "@/components/sections/CrosshairCanvas";
 
 export interface AdvisorySectionProps {
   hasPortrait?: boolean;
@@ -107,9 +105,10 @@ export function AdvisorySection({
       <section
         id="advisory"
         aria-labelledby="advisory-heading"
-        className="w-full border-t border-[#E2E4E9] bg-[#FFFFFF] py-20 text-[#0B0C0E] sm:py-24 lg:py-28"
+        className="relative w-full overflow-hidden border-t border-[#E2E4E9] bg-[#FFFFFF] py-20 text-[#0B0C0E] sm:py-24 lg:py-28"
       >
-        <div className="mx-auto grid w-full max-w-[1360px] grid-cols-1 gap-14 px-5 sm:px-10 lg:grid-cols-12 lg:gap-12 lg:px-12">
+        <CrosshairCanvas />
+        <div className="relative z-10 mx-auto grid w-full max-w-[1360px] grid-cols-1 gap-14 px-5 sm:px-10 lg:grid-cols-12 lg:gap-12 lg:px-12">
           {/* Left Column (5 cols): Human Anchor & Operating Principles */}
           <motion.div
             initial={enterInitial}
@@ -305,38 +304,8 @@ export function AdvisorySection({
             </div>
           </motion.div>
 
-          {/* Full-Width 3-Column Career Track Record Strip */}
-          <div className="border-t border-[#E2E4E9] pt-10 lg:col-span-12">
-            <h3 className="font-display text-[1.5rem] leading-[1.1] font-semibold tracking-[-0.025em] text-[#0B0C0E]">
-              Career track record
-            </h3>
-
-            <ol className="mt-6 grid grid-cols-1 gap-px border border-[#E2E4E9] bg-[#E2E4E9] md:grid-cols-3">
-              {careerTimeline.map((entry) => (
-                <li
-                  key={entry.company}
-                  className="flex min-w-0 flex-col gap-3 bg-[#FFFFFF] p-6 sm:p-7"
-                >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="font-display text-[1.375rem] leading-[1.15] font-semibold tracking-[-0.025em] text-[#0B0C0E]">
-                      {entry.company}
-                    </p>
-                    <p className="font-mono text-[12px] text-[#374151] tabular-nums">
-                      {entry.period}
-                    </p>
-                  </div>
-
-                  <p className="text-[14.5px] font-medium text-[#1F2937]">
-                    {entry.role}, {entry.team}
-                  </p>
-
-                  <p className="text-[15px] leading-[1.6] text-[#374151]">
-                    {entry.summary}
-                  </p>
-                </li>
-              ))}
-            </ol>
-          </div>
+          {/* Scroll-Scrubbed Precision Vernier Career Timeline */}
+          <AboutSection />
         </div>
       </section>
 

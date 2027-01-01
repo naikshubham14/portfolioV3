@@ -12,6 +12,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import type { CaseStudy, DiagramNode } from "@/content/case-studies";
 import { MACHINED_EASE, viewportOnce } from "@/lib/motion";
 import { ArchitectureGraph } from "./ArchitectureGraph";
+import { AstVisualizer } from "./AstVisualizer";
 
 type TabId = "impact" | "architecture" | "tradeoffs";
 
@@ -286,6 +287,11 @@ export function BentoCaseStudy({
               ))}
             </dl>
 
+            {/* AST Pruning vs. Semantic Search 2D Canvas (SYS-01 only) */}
+            {caseStudy.id === "SYS-01" ? (
+              <AstVisualizer isActiveTab={activeTab === "impact"} />
+            ) : null}
+
             {/* Impact Bullets */}
             <ul className="mt-7 space-y-3 border-t border-[#E2E4E9] pt-6">
               {caseStudy.impactBullets.map((bullet) => (
@@ -358,6 +364,7 @@ export function BentoCaseStudy({
               caseStudy={caseStudy}
               selectedNodeId={selectedNodeId}
               onSelectNode={onSelectNode}
+              isActiveTab={activeTab === "architecture"}
             />
           </div>
         </div>

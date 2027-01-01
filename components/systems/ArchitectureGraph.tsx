@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useReducedMotion } from "framer-motion";
 import { ArrowUpRight, CornerDownLeft } from "lucide-react";
 import type { CaseStudy, DiagramNode } from "@/content/case-studies";
 
@@ -17,6 +18,7 @@ interface ArchitectureGraphProps {
   caseStudy: CaseStudy;
   selectedNodeId: string | null;
   onSelectNode: (caseStudy: CaseStudy, node: DiagramNode) => void;
+  isActiveTab?: boolean;
 }
 
 interface BusGeometry {
@@ -39,9 +41,11 @@ function formatNodeIndex(index: number): string {
 
 /**
  * Orthogonal machined architecture canvas.
- * - Desktop (xl:): dynamic N-column layout interleaved with 28px SVG connector tracks
+ * - Desktop (xl:): dynamic N-column layout interleaved with 28px-32px SVG connector tracks
  *   (supports 4-node flows like SYS-01/SYS-03 and 5-node flows like SYS-02), plus a
  *   ResizeObserver-aligned orthogonal SVG bus below for non-adjacent branch/feedback edges.
+ * - Ambient burnt-copper signal pulse traverses nodes and connectors continuously and pauses
+ *   when hovering, focusing, opening InspectorDrawer, scrolling off-screen, or hiding the tab.
  * - Mobile/Tablet (< xl): crisp vertical node stack with centered vertical SVG connectors
  *   and zero horizontal overflow at 390px.
  */
@@ -49,13 +53,24 @@ export function ArchitectureGraph({
   caseStudy,
   selectedNodeId,
   onSelectNode,
+  isActiveTab = true,
 }: ArchitectureGraphProps) {
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
+  const [pulseNodeIndex, setPulseNodeIndex] = useState<number | null>(null);
+  const [isVisible, setIsVisible] = useState(true);
+  const prefersReducedMotion = useReducedMotion();
+
+  const containerRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const nodeButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const connectorPulseRefs = useRef<Record<number, SVGCircleElement | null>>({});
+  const busPathRefs = useRef<Record<string, SVGPathElement | null>>({});
+  const busPulseRefs = useRef<Record<string, SVGCircleElement | null>>({});
   const [busGeometry, setBusGeometry] = useState<BusGeometry | null>(null);
 
   const activeNodeId = hoveredNodeId ?? selectedNodeId;
+  const isAmbientPaused =
+    Boolean(activeNodeId) || !isVisible || !isActiveTab || Boolean(prefersReducedMotion);
 
   const nodeIndexById = useMemo(
     () => new Map(caseStudy.nodes.map((node, index) => [node.id, index])),
@@ -141,6 +156,102 @@ export function ArchitectureGraph({
     };
   }, [measureBus, branchEdges.length]);
 
+  // Pause ambient signal pulse when scrolled off-screen.
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        setIsVisible(Boolean(entries[0]?.isIntersecting));
+      },
+      { threshold: 0.08 },
+    );
+    io.observe(el);
+
+    return () => io.disconnect();
+  }, []);
+
+  // Live burnt-copper signal propagation loop across nodes, primary edges, and branch bus.
+  useEffect(() => {
+    const clearPulses = () => {
+      Object.values(connectorPulseRefs.current).forEach((circle) => {
+        if (circle) circle.setAttribute("opacity", "0");
+      });
+      Object.values(busPulseRefs.current).forEach((circle) => {
+        if (circle) circle.setAttribute("opacity", "0");
+      });
+    };
+
+    if (isAmbientPaused || caseStudy.nodes.length === 0) {
+      clearPulses();
+      queueMicrotask(() => setPulseNodeIndex(null));
+      return;
+    }
+
+    const nodeCount = caseStudy.nodes.length;
+    const stepMs = 1150;
+    const totalMs = nodeCount * stepMs;
+    let lastNodeIdx = -1;
+    let rafId = 0;
+    const start = performance.now();
+
+    const tick = (now: number) => {
+      const elapsed = (now - start) % totalMs;
+      const seg = Math.floor(elapsed / stepMs);
+      const localT = (elapsed % stepMs) / stepMs;
+
+      // Node highlight occupies first 52% of each step; connector transit occupies last 48%.
+      const nextPulseNode = localT < 0.56 ? seg : null;
+      if (nextPulseNode !== lastNodeIdx) {
+        lastNodeIdx = nextPulseNode ?? -1;
+        setPulseNodeIndex(nextPulseNode);
+      }
+
+      // Drive horizontal connector pulse dots directly via SVG attributes (zero React re-renders).
+      const travelT = localT >= 0.42 ? Math.min(1, (localT - 0.42) / 0.56) : -1;
+      for (let i = 0; i < nodeCount - 1; i += 1) {
+        const dot = connectorPulseRefs.current[i];
+        if (!dot) continue;
+        if (i === seg && travelT >= 0) {
+          dot.setAttribute("cx", (travelT * 24).toFixed(2));
+          dot.setAttribute("opacity", "1");
+        } else {
+          dot.setAttribute("opacity", "0");
+        }
+      }
+
+      // Drive orthogonal branch bus pulse (e.g. SYS-03 Campaign draft: 01 -> 04).
+      branchEdges.forEach((edge) => {
+        const key = `${edge.from}->${edge.to}`;
+        const pathEl = busPathRefs.current[key];
+        const dotEl = busPulseRefs.current[key];
+        if (!pathEl || !dotEl) return;
+
+        const busT = (elapsed / totalMs) * 1.15;
+        if (busT >= 0.08 && busT <= 0.92) {
+          const normT = (busT - 0.08) / 0.84;
+          const totalLen = pathEl.getTotalLength();
+          const pt = pathEl.getPointAtLength(normT * totalLen);
+          dotEl.setAttribute("cx", pt.x.toFixed(1));
+          dotEl.setAttribute("cy", pt.y.toFixed(1));
+          dotEl.setAttribute("opacity", "0.95");
+        } else {
+          dotEl.setAttribute("opacity", "0");
+        }
+      });
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      clearPulses();
+    };
+  }, [branchEdges, caseStudy.nodes.length, isAmbientPaused]);
+
   const findPrimaryEdge = (fromId: string, toId: string): DiagramEdge | undefined =>
     caseStudy.edges.find((edge) => edge.from === fromId && edge.to === toId);
 
@@ -165,6 +276,7 @@ export function ArchitectureGraph({
 
   return (
     <div
+      ref={containerRef}
       className={`border border-[#E2E4E9] bg-[#F8F9FA] p-4 sm:p-6 ${
         hasPrimaryLabel ? "xl:pt-12" : ""
       }`}
@@ -177,6 +289,7 @@ export function ArchitectureGraph({
           const nodeNumber = formatNodeIndex(index);
           const isSelected = selectedNodeId === node.id;
           const isHovered = hoveredNodeId === node.id;
+          const isPulsed = !isAmbientPaused && pulseNodeIndex === index;
           const isAdjacent =
             activeNodeId !== null &&
             activeNodeId !== node.id &&
@@ -213,27 +326,31 @@ export function ArchitectureGraph({
                 onMouseLeave={() => setHoveredNodeId(null)}
                 onFocus={() => setHoveredNodeId(node.id)}
                 onBlur={() => setHoveredNodeId(null)}
-                className={`group relative flex h-full w-full flex-col justify-between border p-4 text-left transition-[border-color,background-color,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`group relative flex h-full w-full flex-col justify-between border p-4 text-left transition-[border-color,background-color,opacity,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   isSelected
                     ? "border-[var(--accent-precision)] bg-[#FFFFFF] opacity-100"
                     : isHovered
                       ? "border-[#0B0C0E] bg-[#FFFFFF] opacity-100"
                       : isAdjacent
                         ? "border-[var(--accent-precision)]/55 bg-[#FFFFFF] opacity-100"
-                        : isDimmed
-                          ? "border-[#E2E4E9] bg-[#FFFFFF]/80 opacity-75 hover:opacity-100"
-                          : "border-[#E2E4E9] bg-[#FFFFFF] opacity-100 hover:border-[#0B0C0E]"
+                        : isPulsed
+                          ? "border-[var(--accent-precision)]/75 bg-[#FFFFFF] opacity-100 shadow-[0_0_0_1px_rgba(200,90,23,0.16)]"
+                          : isDimmed
+                            ? "border-[#E2E4E9] bg-[#FFFFFF]/80 opacity-75 hover:opacity-100"
+                            : "border-[#E2E4E9] bg-[#FFFFFF] opacity-100 hover:border-[#0B0C0E]"
                 }`}
               >
-                {/* Top datum bar for selected/adjacent states */}
+                {/* Top datum bar for selected/adjacent/pulsed states */}
                 <span
                   aria-hidden="true"
-                  className={`absolute inset-x-0 top-0 h-[2px] transition-colors duration-200 ${
+                  className={`absolute inset-x-0 top-0 h-[2px] transition-colors duration-300 ${
                     isSelected
                       ? "bg-[var(--accent-precision)]"
-                      : isAdjacent
-                        ? "bg-[var(--accent-precision)]/50"
-                        : "bg-transparent group-hover:bg-[#0B0C0E]"
+                      : isPulsed
+                        ? "bg-[var(--accent-precision)]/85"
+                        : isAdjacent
+                          ? "bg-[var(--accent-precision)]/50"
+                          : "bg-transparent group-hover:bg-[#0B0C0E]"
                   }`}
                 />
 
@@ -241,8 +358,8 @@ export function ArchitectureGraph({
                   <div className="flex items-start justify-between gap-2">
                     <span className="flex min-w-0 items-start gap-2">
                       <span
-                        className={`shrink-0 font-mono text-[12px] leading-[1.3] font-medium tabular-nums ${
-                          isSelected || isAdjacent
+                        className={`shrink-0 font-mono text-[12px] leading-[1.3] font-medium tabular-nums transition-colors duration-300 ${
+                          isSelected || isAdjacent || isPulsed
                             ? "text-[#A8480E]"
                             : "text-[#4B5563]"
                         }`}
@@ -250,8 +367,8 @@ export function ArchitectureGraph({
                         {nodeNumber}
                       </span>
                       <span
-                        className={`min-w-0 font-sans text-[12.5px] leading-[1.3] font-medium ${
-                          isSelected || isAdjacent
+                        className={`min-w-0 font-sans text-[12.5px] leading-[1.3] font-medium transition-colors duration-300 ${
+                          isSelected || isAdjacent || isPulsed
                             ? "text-[#A8480E]"
                             : "text-[#374151]"
                         }`}
@@ -262,7 +379,7 @@ export function ArchitectureGraph({
                     <ArrowUpRight
                       aria-hidden="true"
                       className={`mt-0.5 h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
-                        isSelected
+                        isSelected || isPulsed
                           ? "text-[var(--accent-precision)]"
                           : "text-[#4B5563] group-hover:text-[#0B0C0E]"
                       }`}
@@ -290,8 +407,8 @@ export function ArchitectureGraph({
                   </span>
                   <span
                     aria-hidden="true"
-                    className={`h-1.5 w-1.5 ${
-                      isSelected
+                    className={`h-1.5 w-1.5 transition-colors duration-300 ${
+                      isSelected || isPulsed
                         ? "bg-[var(--accent-precision)]"
                         : "border border-[#6B7280]"
                     }`}
@@ -390,6 +507,16 @@ export function ArchitectureGraph({
                           stroke={connectorStroke}
                           strokeWidth={isEdgeHighlighted ? "1.5" : "1"}
                         />
+                        <circle
+                          ref={(el) => {
+                            connectorPulseRefs.current[index] = el;
+                          }}
+                          cx="0"
+                          cy="7"
+                          r="2.75"
+                          fill={ACCENT_STROKE}
+                          opacity="0"
+                        />
                       </svg>
                     </div>
                   </>
@@ -449,6 +576,9 @@ export function ArchitectureGraph({
                   return (
                     <g key={key}>
                       <path
+                        ref={(el) => {
+                          busPathRefs.current[key] = el;
+                        }}
                         d={`M ${fromX} 0 L ${fromX} ${y} L ${toX} ${y} L ${toX} 5`}
                         stroke={stroke}
                         strokeWidth={isHighlighted ? "1.5" : "1"}
@@ -464,6 +594,17 @@ export function ArchitectureGraph({
                         stroke={stroke}
                         strokeWidth={isHighlighted ? "1.5" : "1"}
                         fill="none"
+                      />
+                      {/* Traveling burnt-copper branch signal pulse */}
+                      <circle
+                        ref={(el) => {
+                          busPulseRefs.current[key] = el;
+                        }}
+                        cx={fromX}
+                        cy={0}
+                        r="3"
+                        fill={ACCENT_STROKE}
+                        opacity="0"
                       />
                       {/* Centered label pill sized for 12px sentence-case Geist Sans */}
                       <rect
