@@ -8,6 +8,7 @@ import { useSpotlight } from "@/components/assistant/SpotlightProvider";
 import { useResume } from "@/components/layout/ResumeModal";
 
 const NAV_LINKS = [
+  { label: "About", href: "#about" },
   { label: "Systems", href: "#systems" },
   { label: "Writing", href: "#writing" },
   { label: "Advisory", href: "#advisory" },

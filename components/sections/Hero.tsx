@@ -107,33 +107,16 @@ export function Hero({ scrollProgress }: HeroProps) {
             <span>{heroContent.eyebrow}</span>
           </p>
 
-          <h1 className="anim-machined-rise anim-machined-delay-1 font-display max-w-[13ch] text-[clamp(3.25rem,6.5vw,5.75rem)] leading-[0.94] font-semibold tracking-[-0.04em] text-[#F4F4F6]">
+          <h1 className="anim-machined-rise anim-machined-delay-1 font-display max-w-[14ch] text-[clamp(3.25rem,6.5vw,5.75rem)] leading-[0.94] font-semibold tracking-[-0.04em] text-[#F4F4F6]">
             {heroContent.headline}
           </h1>
 
-          <p className="anim-machined-rise anim-machined-delay-2 mt-7 max-w-[56ch] text-[clamp(1rem,1.25vw,1.125rem)] leading-[1.6] font-normal text-[#D1D5DB]">
+          <p className="anim-machined-rise anim-machined-delay-2 mt-7 max-w-[54ch] text-[clamp(1.025rem,1.3vw,1.15rem)] leading-[1.6] font-normal text-[#D1D5DB]">
             {heroContent.subheadline}
           </p>
 
-          {/* 3-Cell Metric Strip with oversized architectural Space Grotesk numerals */}
-          <dl className="anim-machined-rise anim-machined-delay-3 mt-10 grid max-w-[760px] grid-cols-1 gap-px border border-white/12 bg-white/12 backdrop-blur-sm sm:grid-cols-[1.25fr_0.85fr_1.05fr]">
-            {heroContent.metrics.map((metric) => (
-              <div
-                key={metric.value}
-                className="group flex flex-col justify-between gap-2.5 bg-[#0E0F13]/85 p-5 transition-colors duration-200 hover:bg-[#13151B]/90"
-              >
-                <dt className="order-2 font-sans text-[13.5px] leading-[1.45] font-normal text-[#D1D5DB]">
-                  {metric.label}
-                </dt>
-                <dd className="order-1 font-display whitespace-nowrap text-[clamp(2rem,2.4vw,2.5rem)] leading-[1.02] font-semibold tracking-[-0.03em] text-[#F4F4F6] tabular-nums transition-transform duration-200 ease-[var(--ease-machined)] group-hover:translate-x-0.5">
-                  {metric.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-
           {/* Primary & Secondary CTAs (sentence case Geist Sans) */}
-          <div className="anim-machined-rise anim-machined-delay-4 mt-9 flex flex-wrap items-center gap-3.5">
+          <div className="anim-machined-rise anim-machined-delay-3 mt-10 flex flex-wrap items-center gap-3.5">
             <a
               href={heroContent.primaryCta.href}
               className="group inline-flex h-12 items-center gap-2.5 border border-[var(--accent-precision)] bg-[var(--accent-precision)] px-6 font-sans text-[14.5px] font-medium text-[#FFFFFF] transition-[background-color,border-color,transform] duration-200 hover:border-[var(--accent-precision-hover)] hover:bg-[var(--accent-precision-hover)] active:scale-[0.98]"

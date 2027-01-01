@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
@@ -10,15 +9,10 @@ import {
   Copy,
   Download,
 } from "lucide-react";
-import { operatingPrinciples, siteConfig } from "@/content/site-config";
+import { siteConfig } from "@/content/site-config";
 import { MACHINED_EASE, viewportOnce } from "@/lib/motion";
 import { useResume } from "@/components/layout/ResumeModal";
-import { AboutSection } from "@/components/sections/AboutSection";
 import { CrosshairCanvas } from "@/components/sections/CrosshairCanvas";
-
-export interface AdvisorySectionProps {
-  hasPortrait?: boolean;
-}
 
 const advisoryScopes = [
   "0-to-1 agent and RAG architecture reviews, failure-mode audits, and production scaling plans",
@@ -38,9 +32,7 @@ const externalLinks = [
   { label: "Topmate", href: siteConfig.socials.topmate },
 ] as const;
 
-export function AdvisorySection({
-  hasPortrait = false,
-}: AdvisorySectionProps) {
+export function AdvisorySection() {
   const { openResume } = useResume();
   const prefersReducedMotion = useReducedMotion();
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">(
@@ -108,204 +100,129 @@ export function AdvisorySection({
         className="relative w-full overflow-hidden border-t border-[#E2E4E9] bg-[#FFFFFF] py-20 text-[#0B0C0E] sm:py-24 lg:py-28"
       >
         <CrosshairCanvas />
-        <div className="relative z-10 mx-auto grid w-full max-w-[1360px] grid-cols-1 gap-14 px-5 sm:px-10 lg:grid-cols-12 lg:gap-12 lg:px-12">
-          {/* Left Column (5 cols): Human Anchor & Operating Principles */}
+
+        <div className="relative z-10 mx-auto w-full max-w-[1360px] px-5 sm:px-10 lg:px-12">
+          <motion.header
+            initial={enterInitial}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={viewportOnce}
+            transition={{
+              duration: prefersReducedMotion ? 0 : 0.45,
+              ease: MACHINED_EASE,
+            }}
+            className="flex flex-col gap-4 pb-10 sm:pb-12"
+          >
+            <h2
+              id="advisory-heading"
+              className="font-display text-[clamp(2.25rem,4vw,3.5rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-[#0B0C0E]"
+            >
+              Advisory and mentorship
+            </h2>
+
+            <p className="max-w-[60ch] text-[clamp(0.95rem,1.1vw,1rem)] leading-[1.6] text-[#1F2937]">
+              I advise founders and engineering leaders on RAG, agent
+              architecture, and taking AI features from prototype to
+              production. I also mentor engineers with 5 to 12 years of
+              experience on Topmate.
+            </p>
+          </motion.header>
+
+          {/* Two Balanced Hairline Action Cards */}
           <motion.div
             initial={enterInitial}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={viewportOnce}
-            transition={{ duration: prefersReducedMotion ? 0 : 0.45, ease: MACHINED_EASE }}
-            className="flex flex-col lg:col-span-5"
+            transition={{
+              duration: prefersReducedMotion ? 0 : 0.45,
+              delay: prefersReducedMotion ? 0 : 0.06,
+              ease: MACHINED_EASE,
+            }}
+            className="grid grid-cols-1 gap-6 lg:grid-cols-2"
           >
-            {/* Portrait or Minimal Obsidian Monogram Plate */}
-            <div className="relative aspect-[4/5] w-full max-w-[320px] overflow-hidden border border-[#E2E4E9] bg-[#0B0C10]">
-              {hasPortrait ? (
-                <Image
-                  src="/portrait.webp"
-                  alt="Portrait of Shubham Naik, Senior AI Engineer"
-                  fill
-                  className="object-cover grayscale contrast-110"
-                  sizes="(max-width: 768px) 100vw, 320px"
-                />
-              ) : (
-                <div className="obsidian-datum-grid relative flex h-full w-full flex-col justify-between p-6 text-[#F4F4F6]">
-                  {/* Center Monogram */}
-                  <div className="relative z-10 flex flex-1 flex-col items-center justify-center">
-                    <span
-                      aria-hidden="true"
-                      className="font-display text-[clamp(4.25rem,7vw,5.75rem)] leading-none font-semibold tracking-[-0.06em] text-[#F4F4F6] select-none"
-                    >
-                      {siteConfig.monogram}
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className="mt-4 block h-px w-10 bg-[var(--accent-precision)]"
-                    />
-                  </div>
+            {/* Card 1: AI architecture advisory */}
+            <article className="flex flex-col justify-between gap-8 border border-[#E2E4E9] bg-[#FFFFFF] p-6 transition-colors duration-200 hover:bg-[#F8F9FA] sm:p-8">
+              <div>
+                <p className="font-sans text-[13.5px] font-medium text-[#374151]">
+                  For founders and CTOs
+                </p>
+                <h3 className="mt-2 font-display text-[1.5rem] leading-[1.15] font-semibold tracking-[-0.025em] text-[#0B0C0E]">
+                  AI architecture advisory
+                </h3>
+                <p className="mt-2.5 max-w-[54ch] text-[15px] leading-[1.6] text-[#1F2937]">
+                  Direct technical guidance for teams moving agent and RAG
+                  prototypes into production.
+                </p>
 
-                  {/* Bottom Identity & Availability */}
-                  <div className="relative z-10 border-t border-white/10 pt-4">
-                    <p className="font-display text-[17px] font-semibold tracking-[-0.015em] text-[#F4F4F6]">
-                      {siteConfig.name}
-                    </p>
-                    <p className="mt-0.5 font-sans text-[14px] text-[#D1D5DB]">
-                      {siteConfig.location}
-                    </p>
-                    <p className="mt-3 flex items-center gap-2 font-sans text-[13.5px] font-medium text-[#E5E7EB]">
+                <ul className="mt-5 flex flex-col gap-2.5">
+                  {advisoryScopes.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-3 text-[15px] leading-[1.6] text-[#1F2937]"
+                    >
                       <span
-                        className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-precision)]"
+                        className="mt-2.5 inline-block h-1.5 w-1.5 shrink-0 bg-[var(--accent-precision)]"
                         aria-hidden="true"
                       />
-                      <span>{siteConfig.availability.statusLabel}</span>
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
-            {/* How I operate */}
-            <div className="mt-10 max-w-[440px]">
-              <h3 className="font-display text-[1.125rem] font-semibold tracking-[-0.02em] text-[#0B0C0E]">
-                How I operate
-              </h3>
+              <div>
+                <a
+                  href={advisoryMailto}
+                  className="inline-flex h-11 items-center gap-2.5 border border-[#0B0C0E] bg-[#0B0C0E] px-5 font-sans text-[14px] font-medium text-[#FFFFFF] transition-colors duration-200 hover:border-[var(--accent-precision-hover)] hover:bg-[var(--accent-precision-hover)]"
+                >
+                  <span>Request advisory brief</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </div>
+            </article>
 
-              <ol className="mt-4 border-b border-[#E2E4E9]">
-                {operatingPrinciples.map((principle) => (
-                  <li
-                    key={principle.index}
-                    className="grid grid-cols-[2rem_minmax(0,1fr)] gap-3 border-t border-[#E2E4E9] py-4"
-                  >
-                    <span className="font-mono text-[12.5px] font-medium text-[#374151] tabular-nums">
-                      {principle.index}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="font-display text-[0.9375rem] leading-[1.35] font-semibold tracking-[-0.01em] text-[#0B0C0E]">
-                        {principle.title}
-                      </p>
-                      <p className="mt-1 text-[14px] leading-[1.55] text-[#374151]">
-                        {principle.detail}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
+            {/* Card 2: Mentorship and cohorts */}
+            <article className="flex flex-col justify-between gap-8 border border-[#E2E4E9] bg-[#FFFFFF] p-6 transition-colors duration-200 hover:bg-[#F8F9FA] sm:p-8">
+              <div>
+                <p className="font-sans text-[13.5px] font-medium text-[#374151]">
+                  {siteConfig.availability.cohortLabel}
+                </p>
+                <h3 className="mt-2 font-display text-[1.5rem] leading-[1.15] font-semibold tracking-[-0.025em] text-[#0B0C0E]">
+                  Mentorship and cohorts
+                </h3>
+                <p className="mt-2.5 max-w-[54ch] text-[15px] leading-[1.6] text-[#1F2937]">
+                  1:1 sessions and small-group cohorts focused on AI system
+                  design, evaluations, and career growth.
+                </p>
+
+                <ul className="mt-5 flex flex-col gap-2.5">
+                  {mentorshipScopes.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-3 text-[15px] leading-[1.6] text-[#1F2937]"
+                    >
+                      <span
+                        className="mt-2.5 inline-block h-1.5 w-1.5 shrink-0 bg-[#0B0C0E]/35"
+                        aria-hidden="true"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <a
+                  href={siteConfig.socials.topmate}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-11 items-center gap-2.5 border border-[#0B0C0E] bg-transparent px-5 font-sans text-[14px] font-medium text-[#0B0C0E] transition-colors duration-200 hover:bg-[#0B0C0E] hover:text-[#FFFFFF]"
+                >
+                  <span>Book on Topmate</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </div>
+            </article>
           </motion.div>
-
-          {/* Right Column (7 cols): Advisory & Mentorship + Career History */}
-          <motion.div
-            initial={enterInitial}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={viewportOnce}
-            transition={{ duration: prefersReducedMotion ? 0 : 0.45, delay: prefersReducedMotion ? 0 : 0.06, ease: MACHINED_EASE }}
-            className="flex flex-col lg:col-span-7"
-          >
-            <header className="flex flex-col gap-4 pb-8">
-              <h2
-                id="advisory-heading"
-                className="font-display text-[clamp(2.25rem,4vw,3.5rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-[#0B0C0E]"
-              >
-                Advisory and mentorship
-              </h2>
-
-              <p className="max-w-[58ch] text-[clamp(0.95rem,1.1vw,1rem)] leading-[1.6] text-[#1F2937]">
-                I advise founders and engineering leaders on RAG, agent
-                architecture, and taking AI features from prototype to
-                production. I also mentor engineers with 5 to 12 years of
-                experience on Topmate.
-              </p>
-            </header>
-
-            {/* Two Hairline Action Cards */}
-            <div className="flex flex-col gap-5">
-              {/* Card 1: AI architecture advisory */}
-              <article className="flex flex-col justify-between gap-6 border border-[#E2E4E9] bg-[#FFFFFF] p-6 transition-colors duration-200 hover:bg-[#F8F9FA] sm:p-8">
-                <div>
-                  <p className="font-sans text-[13.5px] font-medium text-[#374151]">
-                    For founders and CTOs
-                  </p>
-                  <h3 className="mt-2 font-display text-[1.5rem] leading-[1.15] font-semibold tracking-[-0.025em] text-[#0B0C0E]">
-                    AI architecture advisory
-                  </h3>
-                  <p className="mt-2.5 max-w-[56ch] text-[15px] leading-[1.6] text-[#1F2937]">
-                    Direct technical guidance for teams moving agent and RAG
-                    prototypes into production.
-                  </p>
-
-                  <ul className="mt-5 flex flex-col gap-2.5">
-                    {advisoryScopes.map((item) => (
-                      <li
-                        key={item}
-                        className="flex items-start gap-3 text-[15px] leading-[1.6] text-[#1F2937]"
-                      >
-                        <span
-                          className="mt-2.5 inline-block h-1.5 w-1.5 shrink-0 bg-[var(--accent-precision)]"
-                          aria-hidden="true"
-                        />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div>
-                  <a
-                    href={advisoryMailto}
-                    className="inline-flex h-11 items-center gap-2.5 border border-[#0B0C0E] bg-[#0B0C0E] px-5 font-sans text-[14px] font-medium text-[#FFFFFF] transition-colors duration-200 hover:border-[var(--accent-precision-hover)] hover:bg-[var(--accent-precision-hover)]"
-                  >
-                    <span>Request advisory brief</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </a>
-                </div>
-              </article>
-
-              {/* Card 2: Mentorship and engineering cohorts */}
-              <article className="flex flex-col justify-between gap-6 border border-[#E2E4E9] bg-[#FFFFFF] p-6 transition-colors duration-200 hover:bg-[#F8F9FA] sm:p-8">
-                <div>
-                  <p className="font-sans text-[13.5px] font-medium text-[#374151]">
-                    {siteConfig.availability.cohortLabel}
-                  </p>
-                  <h3 className="mt-2 font-display text-[1.5rem] leading-[1.15] font-semibold tracking-[-0.025em] text-[#0B0C0E]">
-                    Mentorship and engineering cohorts
-                  </h3>
-                  <p className="mt-2.5 max-w-[56ch] text-[15px] leading-[1.6] text-[#1F2937]">
-                    1:1 sessions and small-group cohorts focused on AI system
-                    design, evaluations, and career growth.
-                  </p>
-
-                  <ul className="mt-5 flex flex-col gap-2.5">
-                    {mentorshipScopes.map((item) => (
-                      <li
-                        key={item}
-                        className="flex items-start gap-3 text-[15px] leading-[1.6] text-[#1F2937]"
-                      >
-                        <span
-                          className="mt-2.5 inline-block h-1.5 w-1.5 shrink-0 bg-[#0B0C0E]/35"
-                          aria-hidden="true"
-                        />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div>
-                  <a
-                    href={siteConfig.socials.topmate}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-11 items-center gap-2.5 border border-[#0B0C0E] bg-transparent px-5 font-sans text-[14px] font-medium text-[#0B0C0E] transition-colors duration-200 hover:bg-[#0B0C0E] hover:text-[#FFFFFF]"
-                  >
-                    <span>Book on Topmate</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </a>
-                </div>
-              </article>
-            </div>
-          </motion.div>
-
-          {/* Scroll-Scrubbed Precision Vernier Career Timeline */}
-          <AboutSection />
         </div>
       </section>
 

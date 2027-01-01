@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AnimatePresence,
   motion,
@@ -30,6 +30,7 @@ export function WritingHub() {
   const [activeCategory, setActiveCategory] = useState<WritingFilter>("All");
   const [hoveredEntry, setHoveredEntry] = useState<WritingEntry | null>(null);
   const [canShowPreview, setCanShowPreview] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
   const prefersReducedMotion = useReducedMotion();
 
   const rawX = useMotionValue(-999);
@@ -41,7 +42,9 @@ export function WritingHub() {
     const mqWidth = window.matchMedia("(min-width: 1024px)");
     const mqHover = window.matchMedia("(hover: hover) and (pointer: fine)");
     const update = () => {
-      setCanShowPreview(mqWidth.matches && mqHover.matches && !prefersReducedMotion);
+      const enabled = mqWidth.matches && mqHover.matches && !prefersReducedMotion;
+      setCanShowPreview(enabled);
+      if (!enabled) setHoveredEntry(null);
     };
     update();
     mqWidth.addEventListener("change", update);
@@ -51,6 +54,35 @@ export function WritingHub() {
       mqHover.removeEventListener("change", update);
     };
   }, [prefersReducedMotion]);
+
+  // Immediately clear any active floating preview on scroll, resize, tab blur, or viewport exit.
+  useEffect(() => {
+    const clearHover = () => setHoveredEntry(null);
+    window.addEventListener("scroll", clearHover, { passive: true });
+    window.addEventListener("resize", clearHover, { passive: true });
+    window.addEventListener("blur", clearHover);
+
+    const sectionEl = sectionRef.current;
+    let observer: IntersectionObserver | null = null;
+    if (sectionEl) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries[0]?.isIntersecting) {
+            clearHover();
+          }
+        },
+        { threshold: 0.05 },
+      );
+      observer.observe(sectionEl);
+    }
+
+    return () => {
+      window.removeEventListener("scroll", clearHover);
+      window.removeEventListener("resize", clearHover);
+      window.removeEventListener("blur", clearHover);
+      observer?.disconnect();
+    };
+  }, []);
 
   const handleRowPointerMove = (
     event: React.PointerEvent<HTMLAnchorElement>,
@@ -77,8 +109,11 @@ export function WritingHub() {
 
   return (
     <section
+      ref={sectionRef}
       id="writing"
       aria-labelledby="writing-heading"
+      onMouseLeave={() => setHoveredEntry(null)}
+      onPointerLeave={() => setHoveredEntry(null)}
       className="relative w-full border-t border-[#E2E4E9] bg-[#F8F9FA] py-20 text-[#0B0C0E] sm:py-24 lg:py-28"
     >
       <div className="mx-auto w-full max-w-[1360px] px-5 sm:px-10 lg:px-12">
@@ -163,7 +198,11 @@ export function WritingHub() {
         </div>
 
         {/* High-Density Editorial Index with layout glide transitions */}
-        <ul className="border-t border-[#E2E4E9]">
+        <ul
+          onMouseLeave={() => setHoveredEntry(null)}
+          onPointerLeave={() => setHoveredEntry(null)}
+          className="border-t border-[#E2E4E9]"
+        >
           <AnimatePresence initial={false} mode="popLayout">
             {filteredEntries.map((entry) => (
               <motion.li

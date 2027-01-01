@@ -37,38 +37,19 @@ export const siteConfig: SiteConfig = {
     topmate: "https://topmate.io/shubham_naik",
   },
   availability: {
-    statusLabel: "Open for advisory and cohorts",
+    statusLabel: "Open for advisory & mentorship",
     advisorySubject: "AI Architecture Advisory Inquiry",
     cohortLabel: "AI engineering cohorts for engineers with 5 to 12 years of experience",
   },
 };
 
-export interface HeroMetric {
-  value: string;
-  label: string;
-}
-
 export const MAX_INPUT_CHARS = 400;
 
 export const heroContent = {
   eyebrow: "Senior AI Engineer · Toast",
-  headline: "I build AI systems that hold up in production.",
+  headline: "Building AI systems that hold up in production.",
   subheadline:
-    "Senior AI Engineer on the Ads and Benchmarking team at Toast. Previously at SAP Labs building SAP Joule, where I co-invented a patent-pending AST code-context retrieval engine (95% completeness, 60% lower token cost, 25% higher first-pass accuracy).",
-  metrics: [
-    {
-      value: "95% vs. 65%",
-      label: "AST retrieval completeness over semantic search",
-    },
-    {
-      value: "~60%",
-      label: "Lower token cost per agent call",
-    },
-    {
-      value: "2h → 15m",
-      label: "Autonomous ads campaign setup at Toast",
-    },
-  ] satisfies HeroMetric[],
+    "Senior AI Engineer on the Ads and Benchmarking team at Toast. Previously at SAP Labs building SAP Joule and at Accenture's Data & AI Studio.",
   primaryCta: {
     label: "Explore systems",
     href: "#systems",
