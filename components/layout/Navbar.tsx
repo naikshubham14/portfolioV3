@@ -48,15 +48,15 @@ export function Navbar() {
     <header
       className={`fixed inset-x-0 top-0 z-40 border-b backdrop-blur-md transition-[background-color,border-color,color] duration-300 ${
         isLight
-          ? "border-[#E2E4E9] bg-[#F8F9FA]/88 text-[#0B0C0E]"
-          : "border-white/10 bg-[#070709]/80 text-[#F4F4F6]"
+          ? "border-[#E2E4E9] bg-[#F8F9FA]/90 text-[#0B0C0E]"
+          : "border-white/10 bg-[#070709]/70 text-[#F4F4F6]"
       }`}
     >
       <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-4 px-5 sm:px-10 lg:px-12">
-        {/* Left: Tracked uppercase lockup with live copper pulse */}
+        {/* Left: Clean sentence-case name lockup */}
         <a
           href="#hero"
-          className="inline-flex shrink-0 items-center gap-2.5 font-mono text-xs font-medium tracking-[0.16em] uppercase transition-opacity hover:opacity-80"
+          className="inline-flex shrink-0 items-center gap-2.5 font-sans text-[15px] font-semibold tracking-[-0.015em] transition-opacity hover:opacity-80"
         >
           <span
             className="anim-status-pulse relative inline-block h-1.5 w-1.5 rounded-full bg-[var(--accent-precision)]"
@@ -65,17 +65,17 @@ export function Navbar() {
           <span>{siteConfig.name}</span>
         </a>
 
-        {/* Center: 3 primary anchor links */}
+        {/* Center: Clean sentence-case anchor links */}
         <nav aria-label="Primary" className="hidden md:block">
           <ul className="flex items-center gap-8">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
                 <a
                   href={link.href}
-                  className={`font-mono text-[11px] tracking-[0.12em] uppercase transition-colors duration-200 ${
+                  className={`font-sans text-[14px] font-medium transition-colors duration-200 ${
                     isLight
-                      ? "text-[#4B5563] hover:text-[#0B0C0E]"
-                      : "text-[#A1A6B3] hover:text-[#F4F4F6]"
+                      ? "text-[#374151] hover:text-[#0B0C0E]"
+                      : "text-[#D1D5DB] hover:text-[#FFFFFF]"
                   }`}
                 >
                   {link.label}
@@ -85,17 +85,17 @@ export function Navbar() {
           </ul>
         </nav>
 
-        {/* Right: ⌘K Ask AI pill + Resume PDF preview/download button */}
+        {/* Right: Ask AI pill + Resume PDF button */}
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={() => openSpotlight()}
-            className={`inline-flex h-9 cursor-pointer items-center gap-2 border px-3 font-mono text-[11px] tracking-[0.06em] transition-[border-color,background-color,color,transform] duration-200 active:scale-[0.98] ${
+            className={`inline-flex h-9 cursor-pointer items-center gap-2 border px-3.5 font-sans text-[13.5px] font-medium transition-[border-color,background-color,color,transform] duration-200 active:scale-[0.98] ${
               isLight
-                ? "border-[#E2E4E9] bg-white text-[#0B0C0E] hover:border-[#C85A17]"
-                : "border-white/12 bg-[#111216] text-[#F4F4F6] hover:border-[#C85A17]"
+                ? "border-[#D1D5DB] bg-white text-[#1F2937] hover:border-[#C85A17]"
+                : "border-white/18 bg-[#111216]/85 text-[#F4F4F6] hover:border-[#C85A17]"
             }`}
-            aria-label="Open Ask AI Spotlight assistant"
+            aria-label="Open Ask AI assistant"
           >
             <Sparkles
               className="h-3.5 w-3.5 text-[var(--accent-precision)]"
@@ -103,10 +103,10 @@ export function Navbar() {
             />
             <span className="hidden sm:inline">Ask AI</span>
             <kbd
-              className={`rounded-none border px-1.5 py-0.5 text-[10px] leading-none ${
+              className={`rounded-none border px-1.5 py-0.5 font-mono text-[11px] leading-none ${
                 isLight
-                  ? "border-[#E2E4E9] bg-[#F8F9FA] text-[#4B5563]"
-                  : "border-white/12 bg-[#070709] text-[#A1A6B3]"
+                  ? "border-[#E2E4E9] bg-[#F8F9FA] text-[#374151]"
+                  : "border-white/15 bg-[#070709] text-[#D1D5DB]"
               }`}
             >
               ⌘K
@@ -116,21 +116,21 @@ export function Navbar() {
           <button
             type="button"
             onClick={openResume}
-            className={`inline-flex h-9 cursor-pointer items-center gap-2 border px-3 font-mono text-[11px] tracking-[0.06em] transition-[border-color,background-color,color,transform] duration-200 active:scale-[0.98] ${
+            className={`inline-flex h-9 cursor-pointer items-center gap-2 border px-3.5 font-sans text-[13.5px] font-medium transition-[border-color,background-color,color,transform] duration-200 active:scale-[0.98] ${
               isLight
-                ? "border-[#0B0C0E]/20 bg-transparent text-[#0B0C0E] hover:border-[#0B0C0E] hover:bg-[#0B0C0E] hover:text-white"
-                : "border-white/15 bg-transparent text-[#F4F4F6] hover:border-white hover:bg-white hover:text-[#070709]"
+                ? "border-[#1F2937]/25 bg-transparent text-[#1F2937] hover:border-[#0B0C0E] hover:bg-[#0B0C0E] hover:text-white"
+                : "border-white/20 bg-transparent text-[#F4F4F6] hover:border-white hover:bg-white hover:text-[#070709]"
             }`}
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden lg:inline">Executive Brief PDF</span>
+            <span className="hidden lg:inline">Executive brief PDF</span>
             <span className="hidden sm:inline lg:hidden">Brief PDF</span>
             <span className="sm:hidden">PDF</span>
           </button>
         </div>
       </div>
 
-      {/* Continuous scroll-linked Burnt Copper precision telemetry hairline */}
+      {/* Scroll-linked Burnt Copper hairline progress bar */}
       <motion.div
         aria-hidden="true"
         style={{

@@ -37,9 +37,9 @@ export const siteConfig: SiteConfig = {
     topmate: "https://topmate.io/shubham_naik",
   },
   availability: {
-    statusLabel: "Open for advisory & cohorts",
+    statusLabel: "Open for advisory and cohorts",
     advisorySubject: "AI Architecture Advisory Inquiry",
-    cohortLabel: "Senior AI Engineering Cohorts (5–12 YOE)",
+    cohortLabel: "AI engineering cohorts for engineers with 5 to 12 years of experience",
   },
 };
 
@@ -49,26 +49,26 @@ export interface HeroMetric {
 }
 
 export const heroContent = {
-  eyebrow: "SENIOR AI ENGINEER · PRODUCTION SYSTEMS & 0→1 DELIVERY",
-  headline: "Production AI systems engineered for deterministic scale.",
+  eyebrow: "Senior AI Engineer · Toast",
+  headline: "I build AI systems that hold up in production.",
   subheadline:
-    "Leading 0-to-1 AI product delivery and platform standards at Toast. Co-inventor of a patent-pending deterministic code-context retrieval framework for SAP Joule.",
+    "Senior AI Engineer at Toast, working on Ads and Insights. Previously at SAP Labs on SAP Joule, where I co-invented a patent-pending code-context retrieval framework that hit 95% completeness and cut token costs by ~60%.",
   metrics: [
     {
       value: "95% vs. 65%",
-      label: "Retrieval completeness over semantic search",
+      label: "Code-context completeness over semantic search",
     },
     {
       value: "~60%",
-      label: "Token cost reduction per LLM call",
+      label: "Lower token cost per LLM call",
     },
     {
-      value: "0 → 1",
-      label: "Production multi-agent & enterprise RAG delivery",
+      value: "0 to 1",
+      label: "Production agent and RAG product delivery",
     },
   ] satisfies HeroMetric[],
   primaryCta: {
-    label: "Explore Systems",
+    label: "Explore systems",
     href: "#systems",
   },
   secondaryCta: {
@@ -79,27 +79,27 @@ export const heroContent = {
 export const operatingPrinciples = [
   {
     index: "01",
-    title: "Deterministic over probabilistic",
+    title: "Use code before prompts.",
     detail:
-      "Wherever engineering rigor, AST graphs, or policy gates can eliminate LLM guesswork, replace prompts with structure.",
+      "If an AST, dependency graph, or rule engine solves the problem, keep the LLM out of the loop.",
   },
   {
     index: "02",
-    title: "0-to-1 product ownership",
+    title: "Own the product end to end.",
     detail:
-      "Bridging ambiguous business objectives and production reliability—from problem framing through launch telemetry.",
+      "I work from ambiguous business requirements through architecture, shipping, and post-launch reliability.",
   },
   {
     index: "03",
-    title: "Evaluation-driven shipping",
+    title: "Measure before launch.",
     detail:
-      "Latency, token economics, retrieval completeness, and failure modes are measured continuously before rollout.",
+      "Every system ships with evals tracking accuracy, latency, and token spend.",
   },
   {
     index: "04",
-    title: "Practitioner-led standards",
+    title: "Build shared infrastructure.",
     detail:
-      "Building reusable agent infrastructure, guardrails, and review bars—not fragile one-off demos.",
+      "Good tooling makes the next three features faster for the whole team.",
   },
 ] as const;
 
@@ -108,30 +108,30 @@ export const careerTimeline = [
     company: "Toast",
     team: "Ads & Insights",
     role: "Senior AI Engineer",
-    period: "May 2026 – Present",
+    period: "May 2026 - Present",
     highlights: [
-      "Leads AI feature strategy and 0-to-1 product delivery across Ads & Insights.",
-      "Contributes to Toast IQ infrastructure, reusable agentic patterns, and engineering evaluation standards.",
+      "Leads AI feature strategy and 0-to-1 product delivery across Ads and Insights.",
+      "Contributes to Toast IQ infrastructure, shared agent patterns, and evaluation standards.",
     ],
   },
   {
     company: "SAP Labs",
     team: "CCM AI Team",
     role: "Senior AI Engineer",
-    period: "Mar 2025 – May 2026",
+    period: "Mar 2025 - May 2026",
     highlights: [
-      "Contributed to SAP Joule, SAP's flagship enterprise copilot across graph-backed RAG and code generation.",
-      "Co-invented a patent-pending deterministic code-context retrieval framework achieving 95% retrieval completeness vs. 65% semantic baseline while cutting token cost per call by ~60%.",
+      "Worked on SAP Joule across graph-backed RAG and code generation workflows.",
+      "Co-invented a patent-pending code-context retrieval framework reaching 95% completeness vs. 65% for semantic search while cutting token cost per call by ~60%.",
     ],
   },
   {
     company: "Accenture",
     team: "AI & ML Engineering",
     role: "Software / AI Engineer",
-    period: "Jun 2021 – Mar 2025",
+    period: "Jun 2021 - Mar 2025",
     highlights: [
       "Shipped 15+ generative AI and agentic production systems across enterprise RAG, vector indexing, and workflow automation.",
-      "Standardized GenAI runbooks across 12 cross-functional engagements supporting 600+ personnel.",
+      "Standardized GenAI runbooks across 12 cross-functional projects supporting 600+ engineers and analysts.",
     ],
   },
 ] as const;

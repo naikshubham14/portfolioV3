@@ -100,7 +100,7 @@ export function ArchitectureGraph({
         edge,
         fromX: fromRect.left - gridRect.left + fromRect.width / 2,
         toX: toRect.left - gridRect.left + toRect.width / 2,
-        y: 28 + idx * 30,
+        y: 30 + idx * 34,
       });
     });
 
@@ -133,7 +133,7 @@ export function ArchitectureGraph({
         (!edge.kind || edge.kind === "primary"),
     );
 
-  const busHeight = secondaryEdges.length > 0 ? 32 + secondaryEdges.length * 26 : 0;
+  const busHeight = secondaryEdges.length > 0 ? 32 + secondaryEdges.length * 34 : 0;
   const hasPrimaryLabel = caseStudy.edges.some(
     (edge) => (!edge.kind || edge.kind === "primary") && Boolean(edge.label),
   );
@@ -141,7 +141,7 @@ export function ArchitectureGraph({
   return (
     <div
       className={`border border-[#E2E4E9] bg-[#F8F9FA] p-4 sm:p-6 ${
-        hasPrimaryLabel ? "xl:pt-9" : ""
+        hasPrimaryLabel ? "xl:pt-12" : ""
       }`}
     >
       <div
@@ -213,38 +213,54 @@ export function ArchitectureGraph({
 
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`font-mono text-[11px] font-medium tracking-[0.1em] uppercase tabular-nums ${
-                        isSelected || isAdjacent
-                          ? "text-[#A8480E]"
-                          : "text-[#525866]"
-                      }`}
-                    >
-                      {node.index} {"//"} {node.role}
+                    <span className="flex items-center gap-1.5">
+                      <span
+                        className={`font-mono text-[12px] font-medium tabular-nums ${
+                          isSelected || isAdjacent
+                            ? "text-[#A8480E]"
+                            : "text-[#4B5563]"
+                        }`}
+                      >
+                        {node.index}
+                      </span>
+                      <span aria-hidden="true" className="text-[#9CA3AF]">
+                        ·
+                      </span>
+                      <span
+                        className={`font-sans text-[13px] font-medium ${
+                          isSelected || isAdjacent
+                            ? "text-[#A8480E]"
+                            : "text-[#374151]"
+                        }`}
+                      >
+                        {node.role}
+                      </span>
                     </span>
                     <ArrowUpRight
                       aria-hidden="true"
                       className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
                         isSelected
                           ? "text-[var(--accent-precision)]"
-                          : "text-[#6B7280] group-hover:text-[#0B0C0E]"
+                          : "text-[#4B5563] group-hover:text-[#0B0C0E]"
                       }`}
                     />
                   </div>
 
-                  <p className="font-display mt-3 text-[15px] leading-[1.25] font-semibold tracking-[-0.015em] text-[#0B0C0E]">
+                  <p className="font-display mt-3 text-[15.5px] leading-[1.25] font-semibold tracking-[-0.015em] text-[#0B0C0E]">
                     {node.label}
                   </p>
 
-                  <p className="mt-2 text-[12.5px] leading-[1.5] text-[#374151]">
+                  <p className="mt-2 font-sans text-[13.5px] leading-[1.5] text-[#374151]">
                     {node.summary}
                   </p>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between border-t border-[#E2E4E9] pt-2.5 font-mono text-[10px] tracking-[0.08em] uppercase">
+                <div className="mt-4 flex items-center justify-between border-t border-[#E2E4E9] pt-2.5 font-sans text-[13px] font-medium">
                   <span
                     className={
-                      isSelected ? "font-medium text-[#A8480E]" : "text-[#525866]"
+                      isSelected
+                        ? "text-[#A8480E]"
+                        : "text-[#374151] group-hover:text-[#0B0C0E]"
                     }
                   >
                     {isSelected ? "Inspecting" : "Inspect decision"}
@@ -254,7 +270,7 @@ export function ArchitectureGraph({
                     className={`h-1.5 w-1.5 ${
                       isSelected
                         ? "bg-[var(--accent-precision)]"
-                        : "border border-[#9CA3AF]"
+                        : "border border-[#6B7280]"
                     }`}
                   />
                 </div>
@@ -291,10 +307,10 @@ export function ArchitectureGraph({
                     </svg>
                     {primaryEdge?.label ? (
                       <span
-                        className={`border bg-[#F8F9FA] px-1.5 py-0.5 font-mono text-[9px] leading-none tracking-[0.06em] uppercase ${
+                        className={`border bg-[#F8F9FA] px-2 py-0.5 font-sans text-[12px] leading-tight font-medium ${
                           isEdgeHighlighted
                             ? "border-[var(--accent-precision)] text-[#A8480E]"
-                            : "border-[#E2E4E9] text-[#525866]"
+                            : "border-[#D1D5DB] text-[#374151]"
                         }`}
                       >
                         {primaryEdge.label}
@@ -308,19 +324,19 @@ export function ArchitectureGraph({
                     className="relative hidden xl:flex xl:items-center xl:justify-center"
                   >
                     {primaryEdge?.label ? (
-                      <div className="pointer-events-none absolute -top-6 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center">
+                      <div className="pointer-events-none absolute -top-8 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center">
                         <span
-                          className={`whitespace-nowrap border bg-[#FFFFFF] px-1.5 py-0.5 font-mono text-[9px] leading-none tracking-[0.06em] uppercase ${
+                          className={`whitespace-nowrap border bg-[#FFFFFF] px-2.5 py-1 font-sans text-[12px] leading-none font-medium ${
                             isEdgeHighlighted
                               ? "border-[var(--accent-precision)] text-[#A8480E]"
-                              : "border-[#E2E4E9] text-[#525866]"
+                              : "border-[#D1D5DB] text-[#374151]"
                           }`}
                         >
                           {primaryEdge.label}
                         </span>
                         <span
                           className={`h-2.5 w-px ${
-                            isEdgeHighlighted ? "bg-[var(--accent-precision)]" : "bg-[#C9CDD6]"
+                            isEdgeHighlighted ? "bg-[var(--accent-precision)]" : "bg-[#9CA3AF]"
                           }`}
                         />
                       </div>
@@ -355,7 +371,7 @@ export function ArchitectureGraph({
         })}
       </div>
 
-      {/* Secondary Feedback / Fast-Path Orthogonal Bus (Desktop SVG) */}
+      {/* Secondary Feedback / Fast Path Orthogonal Bus (Desktop SVG) */}
       {secondaryEdges.length > 0 ? (
         <>
           <div
@@ -381,8 +397,13 @@ export function ArchitectureGraph({
                       ? MUTED_STROKE
                       : NEUTRAL_STROKE;
                   const midX = (fromX + toX) / 2;
-                  const labelText = edge.label ?? (edge.kind === "feedback" ? "Feedback" : "Fast-Path");
-                  const labelWidth = Math.max(104, labelText.length * 7.1 + 24);
+                  const labelText =
+                    edge.label ??
+                    (edge.kind === "feedback" ? "Feedback loop" : "Fast path");
+                  const labelWidth = Math.max(
+                    92,
+                    Math.ceil(labelText.length * 7.6 + 26),
+                  );
                   const isFeedback = edge.kind === "feedback";
 
                   return (
@@ -402,26 +423,26 @@ export function ArchitectureGraph({
                         strokeWidth={isHighlighted ? "1.5" : "1"}
                         fill="none"
                       />
-                      {/* Centered architectural label chip */}
+                      {/* Centered label pill sized for 12px sentence-case Geist Sans */}
                       <rect
                         x={midX - labelWidth / 2}
-                        y={y - 9}
+                        y={y - 12}
                         width={labelWidth}
-                        height={18}
+                        height={24}
                         fill="#F8F9FA"
-                        stroke={isHighlighted ? ACCENT_STROKE : "#E2E4E9"}
+                        stroke={isHighlighted ? ACCENT_STROKE : "#D1D5DB"}
                         strokeWidth="1"
                       />
                       <text
                         x={midX}
-                        y={y + 3.5}
+                        y={y + 4}
                         textAnchor="middle"
-                        fill={isHighlighted ? "#A8480E" : "#525866"}
-                        fontSize="10"
-                        fontFamily="var(--font-mono)"
-                        letterSpacing="0.06em"
+                        fill={isHighlighted ? "#A8480E" : "#374151"}
+                        fontSize="12"
+                        fontWeight="500"
+                        fontFamily="var(--font-sans)"
                       >
-                        {labelText.toUpperCase()}
+                        {labelText}
                       </text>
                     </g>
                   );
@@ -440,8 +461,8 @@ export function ArchitectureGraph({
               return (
                 <li
                   key={`${edge.from}->${edge.to}`}
-                  className={`flex items-center gap-2 font-mono text-[11px] ${
-                    isHighlighted ? "text-[#A8480E]" : "text-[#525866]"
+                  className={`flex items-center gap-2 font-sans text-[13px] ${
+                    isHighlighted ? "text-[#A8480E]" : "text-[#374151]"
                   }`}
                 >
                   <CornerDownLeft
@@ -449,8 +470,10 @@ export function ArchitectureGraph({
                     aria-hidden="true"
                   />
                   <span>
-                    {edge.label ?? (edge.kind === "feedback" ? "Feedback Loop" : "Fast-Path")}:{" "}
-                    <span className="tabular-nums">
+                    {edge.label ??
+                      (edge.kind === "feedback" ? "Feedback loop" : "Fast path")}
+                    :{" "}
+                    <span className="font-mono text-[12px] tabular-nums">
                       {fromNode?.index} → {toNode?.index}
                     </span>
                   </span>

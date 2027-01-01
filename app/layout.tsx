@@ -29,9 +29,9 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.domain),
-  title: `${siteConfig.name} — ${siteConfig.role} | Production AI Systems`,
+  title: `${siteConfig.name} | ${siteConfig.role}`,
   description:
-    "Senior AI Engineer leading 0-to-1 AI product delivery and platform standards at Toast. Co-inventor of a patent-pending deterministic code-context retrieval framework for SAP Joule (95% completeness, ~60% token cost reduction).",
+    "Senior AI Engineer at Toast, working on Ads and Insights. Previously at SAP Labs on SAP Joule, co-inventing a patent-pending code-context retrieval framework with 95% completeness and ~60% lower token cost.",
   keywords: [
     "Shubham Naik",
     "Senior AI Engineer",
@@ -53,15 +53,15 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: siteConfig.domain,
     siteName: siteConfig.name,
-    title: `${siteConfig.name} — Production AI Systems & 0→1 Engineering`,
+    title: `${siteConfig.name}: Production AI Systems`,
     description:
-      "Senior AI Engineer at Toast. Co-inventor of a patent-pending deterministic code-context retrieval framework for SAP Joule (95% vs. 65% completeness, ~60% token cost reduction).",
+      "Senior AI Engineer at Toast. Previously at SAP Labs on SAP Joule, co-inventing a patent-pending code-context retrieval framework (95% vs. 65% completeness, ~60% lower token cost).",
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteConfig.name} — Production AI Systems & 0→1 Engineering`,
+    title: `${siteConfig.name}: Production AI Systems`,
     description:
-      "Leading 0-to-1 AI product delivery at Toast. Patent-pending deterministic code-context retrieval for SAP Joule.",
+      "Senior AI Engineer at Toast. Co-inventor of a patent-pending code-context retrieval framework for SAP Joule.",
   },
   robots: {
     index: true,

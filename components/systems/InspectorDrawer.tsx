@@ -14,7 +14,7 @@ interface InspectorDrawerProps {
 /**
  * Right-hand "Precision Instrument" inspector on desktop (sm:), bottom sheet on mobile (< 640px).
  * Uses the native top-layer <dialog> API with showModal(), closedby="any", and a Safari
- * pointerdown/pointerup bounds fallback — no manual focus traps, role="dialog", or body scroll locks.
+ * pointerdown/pointerup bounds fallback. No manual focus traps, role="dialog", or body scroll locks.
  */
 export function InspectorDrawer({
   caseStudy,
@@ -125,20 +125,23 @@ export function InspectorDrawer({
       {/* Sticky Inspector Header */}
       <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#E2E4E9] bg-[#F8F9FA] px-5 py-4 sm:px-6 sm:py-5">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-medium tracking-[0.1em] text-[#525866] uppercase">
-            <span className="text-[#A8480E] tabular-nums">
+          <div className="flex flex-wrap items-center gap-2 text-[13px] font-medium text-[#374151]">
+            <span className="font-mono text-[12px] font-semibold text-[#A8480E] tabular-nums">
               {caseStudy?.id ?? "SYS"}
             </span>
-            <span aria-hidden="true" className="text-[#C9CDD6]">
+            <span aria-hidden="true" className="text-[#9CA3AF]">
               /
             </span>
-            <span className="tabular-nums">
-              NODE {node?.index ?? "00"}
+            <span className="font-sans">
+              Node{" "}
+              <span className="font-mono text-[12px] tabular-nums">
+                {node?.index ?? "00"}
+              </span>
             </span>
-            <span aria-hidden="true" className="text-[#C9CDD6]">
+            <span aria-hidden="true" className="text-[#9CA3AF]">
               ·
             </span>
-            <span>{node?.role ?? "SPEC"}</span>
+            <span className="font-sans">{node?.role ?? "Spec"}</span>
           </div>
 
           <h2
@@ -149,14 +152,14 @@ export function InspectorDrawer({
           </h2>
 
           {caseStudy ? (
-            <p className="mt-1 font-mono text-[11px] text-[#525866]">
+            <p className="mt-1 font-sans text-[13.5px] text-[#4B5563]">
               {caseStudy.organization}
             </p>
           ) : null}
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <kbd className="hidden border border-[#E2E4E9] bg-[#FFFFFF] px-1.5 py-0.5 font-mono text-[10px] leading-none text-[#525866] sm:inline-block">
+          <kbd className="hidden border border-[#E2E4E9] bg-[#FFFFFF] px-1.5 py-0.5 font-mono text-[11px] leading-none text-[#374151] sm:inline-block">
             Esc
           </kbd>
           <button
@@ -164,7 +167,7 @@ export function InspectorDrawer({
             autoFocus
             onClick={() => dialogRef.current?.close()}
             aria-label="Close decision inspector"
-            className="inline-flex h-9 w-9 items-center justify-center border border-[#E2E4E9] bg-[#FFFFFF] text-[#374151] transition-colors duration-150 hover:border-[#0B0C0E] hover:text-[#0B0C0E]"
+            className="inline-flex h-9 w-9 items-center justify-center border border-[#E2E4E9] bg-[#FFFFFF] text-[#1F2937] transition-colors duration-150 hover:border-[#0B0C0E] hover:text-[#0B0C0E]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -175,7 +178,7 @@ export function InspectorDrawer({
       <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6 sm:py-6">
         {node ? (
           <>
-            <p className="border-b border-[#E2E4E9] pb-5 text-[14px] leading-[1.6] text-[#374151]">
+            <p className="border-b border-[#E2E4E9] pb-5 font-sans text-[14.5px] leading-[1.6] text-[#374151]">
               {node.summary}
             </p>
 
@@ -186,40 +189,40 @@ export function InspectorDrawer({
 
             <dl className="divide-y divide-[#E2E4E9]">
               <div className="py-5">
-                <dt className="flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.12em] text-[#A8480E] uppercase">
+                <dt className="flex items-center gap-2 font-sans text-[13.5px] font-medium text-[#A8480E]">
                   <span
                     aria-hidden="true"
                     className="inline-block h-1.5 w-1.5 bg-[var(--accent-precision)]"
                   />
-                  <span>Decision Made</span>
+                  <span>Decision made</span>
                 </dt>
-                <dd className="mt-2.5 text-[15px] leading-[1.65] text-[#0B0C0E]">
+                <dd className="mt-2.5 font-sans text-[15px] leading-[1.65] text-[#0B0C0E]">
                   {node.decisionMade}
                 </dd>
               </div>
 
               <div className="py-5">
-                <dt className="flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.12em] text-[#525866] uppercase">
+                <dt className="flex items-center gap-2 font-sans text-[13.5px] font-medium text-[#374151]">
                   <span
                     aria-hidden="true"
-                    className="inline-block h-1.5 w-1.5 border border-[#6B7280]"
+                    className="inline-block h-1.5 w-1.5 border border-[#4B5563]"
                   />
-                  <span>Alternative Rejected</span>
+                  <span>Alternative rejected</span>
                 </dt>
-                <dd className="mt-2.5 text-[14px] leading-[1.65] text-[#374151]">
+                <dd className="mt-2.5 font-sans text-[14.5px] leading-[1.65] text-[#1F2937]">
                   {node.alternativeRejected}
                 </dd>
               </div>
 
               <div className="py-5">
-                <dt className="flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.12em] text-[#0B0C0E] uppercase">
+                <dt className="flex items-center gap-2 font-sans text-[13.5px] font-medium text-[#0B0C0E]">
                   <span
                     aria-hidden="true"
                     className="inline-block h-[1px] w-2.5 bg-[#0B0C0E]"
                   />
-                  <span>Measured Impact</span>
+                  <span>Measured impact</span>
                 </dt>
-                <dd className="mt-2.5 border-l-2 border-[var(--accent-precision)] bg-[#F8F9FA] px-3.5 py-3 text-[14px] leading-[1.6] text-[#0B0C0E]">
+                <dd className="mt-2.5 border-l-2 border-[var(--accent-precision)] bg-[#F8F9FA] px-3.5 py-3 font-sans text-[14.5px] leading-[1.6] text-[#0B0C0E]">
                   {node.measuredImpact}
                 </dd>
               </div>
@@ -234,13 +237,13 @@ export function InspectorDrawer({
           type="button"
           disabled={!prevNode}
           onClick={() => prevNode && onNavigateNode(prevNode.id)}
-          className="inline-flex h-9 items-center gap-2 border border-[#E2E4E9] bg-[#FFFFFF] px-3 font-mono text-[11px] font-medium tracking-[0.06em] text-[#0B0C0E] uppercase transition-colors duration-150 hover:border-[#0B0C0E] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#E2E4E9]"
+          className="inline-flex h-9 items-center gap-2 border border-[#E2E4E9] bg-[#FFFFFF] px-3.5 font-sans text-[13.5px] font-medium text-[#0B0C0E] transition-colors duration-150 hover:border-[#0B0C0E] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#E2E4E9]"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Previous</span>
         </button>
 
-        <span className="font-mono text-[11px] font-medium tracking-[0.08em] text-[#525866] tabular-nums">
+        <span className="font-mono text-[12.5px] font-medium text-[#374151] tabular-nums">
           {currentIndex >= 0
             ? `${String(currentIndex + 1).padStart(2, "0")} / ${String(totalNodes).padStart(2, "0")}`
             : "00 / 00"}
@@ -250,7 +253,7 @@ export function InspectorDrawer({
           type="button"
           disabled={!nextNode}
           onClick={() => nextNode && onNavigateNode(nextNode.id)}
-          className="inline-flex h-9 items-center gap-2 border border-[#E2E4E9] bg-[#FFFFFF] px-3 font-mono text-[11px] font-medium tracking-[0.06em] text-[#0B0C0E] uppercase transition-colors duration-150 hover:border-[#0B0C0E] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#E2E4E9]"
+          className="inline-flex h-9 items-center gap-2 border border-[#E2E4E9] bg-[#FFFFFF] px-3.5 font-sans text-[13.5px] font-medium text-[#0B0C0E] transition-colors duration-150 hover:border-[#0B0C0E] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#E2E4E9]"
         >
           <span>Next</span>
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const alt =
-  "Shubham Naik — Senior AI Engineer | Production AI Systems & 0-to-1 Engineering";
+  "Shubham Naik: Senior AI Engineer building production AI systems";
 export const size = {
   width: 1200,
   height: 630,
@@ -39,9 +39,8 @@ export default function OpenGraphImage() {
               display: "flex",
               alignItems: "center",
               gap: "12px",
-              fontSize: "18px",
-              letterSpacing: "0.16em",
-              textTransform: "uppercase",
+              fontSize: "22px",
+              fontWeight: 600,
               color: "#F4F4F6",
             }}
           >
@@ -53,56 +52,54 @@ export default function OpenGraphImage() {
                 backgroundColor: "#C85A17",
               }}
             />
-            SHUBHAM NAIK
+            Shubham Naik
           </div>
           <div
             style={{
-              fontSize: "16px",
-              letterSpacing: "0.14em",
-              color: "#A1A6B3",
-              textTransform: "uppercase",
+              fontSize: "19px",
+              color: "#D1D5DB",
             }}
           >
-            SENIOR AI ENGINEER · TOAST / EX-SAP LABS
+            Senior AI Engineer · Toast
           </div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
           <div
             style={{
-              fontSize: "64px",
+              fontSize: "66px",
               fontWeight: 600,
-              lineHeight: 1.05,
+              lineHeight: 1.04,
               letterSpacing: "-0.03em",
-              maxWidth: "920px",
+              maxWidth: "880px",
             }}
           >
-            Production AI systems engineered for deterministic scale.
+            I build AI systems that hold up in production.
           </div>
           <div
             style={{
               fontSize: "24px",
-              color: "#A1A6B3",
+              color: "#D1D5DB",
               lineHeight: 1.45,
-              maxWidth: "820px",
+              maxWidth: "860px",
             }}
           >
-            0-to-1 AI product delivery & patent-pending deterministic
-            code-context retrieval for SAP Joule.
+            Ads and Insights at Toast. Previously SAP Labs on SAP Joule, where I
+            co-invented a patent-pending code-context retrieval framework.
           </div>
         </div>
 
         <div
           style={{
             display: "flex",
-            border: "1px solid rgba(255,255,255,0.12)",
+            border: "1px solid rgba(255,255,255,0.14)",
             backgroundColor: "#111216",
           }}
         >
           {[
-            { value: "95% vs. 65%", label: "Retrieval Completeness" },
-            { value: "~60%", label: "Token Cost Reduction" },
-            { value: "0 → 1", label: "Enterprise AI Delivery" },
+            { value: "95% vs. 65%", label: "Code-context completeness" },
+            { value: "~60%", label: "Lower token cost per call" },
+            { value: "0 to 1", label: "Production agent delivery" },
           ].map((item, idx) => (
             <div
               key={item.value}
@@ -127,10 +124,8 @@ export default function OpenGraphImage() {
               </div>
               <div
                 style={{
-                  fontSize: "15px",
-                  color: "#A1A6B3",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.08em",
+                  fontSize: "17px",
+                  color: "#D1D5DB",
                 }}
               >
                 {item.label}

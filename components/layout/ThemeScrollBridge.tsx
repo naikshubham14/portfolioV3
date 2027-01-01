@@ -17,9 +17,9 @@ interface ThemeScrollBridgeProps {
 }
 
 /**
- * Smoothly interpolates the canvas, primary text, and hairline borders
- * from obsidian (#070709) to gallery white (#F8F9FA) over a ~300px scroll range
- * between the Hero stage and the Systems editorial section.
+ * Smoothly interpolates the canvas directly from obsidian (#070709) to
+ * gallery white (#F8F9FA) over a tight ~240px scroll range with no flat
+ * mid-gray band or decorative telemetry labels.
  */
 export function ThemeScrollBridge({
   heroContent,
@@ -28,40 +28,25 @@ export function ThemeScrollBridge({
   const bridgeRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
 
-  // Track the ~320px bridge zone spanning from the end of the hero into systems
   const { scrollYProgress } = useScroll({
     target: bridgeRef,
     offset: ["start end", "end start"],
   });
 
-  // Compress active interpolation to the central ~300px scroll window
-  const bridgeT = useTransform(scrollYProgress, [0.15, 0.72], [0, 1], {
+  // Drive interpolation across the full ~240px bridge without flat plateaus.
+  const bridgeT = useTransform(scrollYProgress, [0.1, 0.9], [0, 1], {
     clamp: true,
   });
 
+  // Direct smooth RGB ramp from #070709 to #F8F9FA (no separate gray block).
   const backgroundColor = useTransform(
     bridgeT,
     [0, 1],
     ["#070709", "#F8F9FA"],
   );
-  const borderColor = useTransform(
-    bridgeT,
-    [0, 1],
-    ["rgba(255, 255, 255, 0.10)", "#E2E4E9"],
-  );
-  const labelColor = useTransform(
-    bridgeT,
-    [0, 0.42, 0.58, 1],
-    ["#A1A6B3", "#A1A6B3", "#4B5563", "#4B5563"],
-  );
-  const labelOpacity = useTransform(
-    bridgeT,
-    [0, 0.35, 0.5, 0.65, 1],
-    [1, 0.85, 0, 0.85, 1],
-  );
+  const overlayOpacity = useTransform(bridgeT, [0, 0.5, 1], [0.22, 0, 0.18]);
 
-  // Sync a single CSS custom property on :root so sticky Navbar adapts seamlessly
-  // without causing React state re-renders on every pixel scrolled.
+  // Sync scroll progress to :root without React re-renders.
   useMotionValueEvent(bridgeT, "change", (latest) => {
     if (typeof document === "undefined") return;
     document.documentElement.style.setProperty(
@@ -72,90 +57,31 @@ export function ThemeScrollBridge({
 
   return (
     <div className="relative">
-      {/* Dark obsidian hero wrapper with zero layout shift */}
-      <motion.div
-        style={{
-          backgroundColor: prefersReducedMotion ? "#070709" : backgroundColor,
-        }}
-        className="relative"
-      >
+      <div className="relative bg-[#070709]">
         {heroContent(bridgeT)}
 
-        {/* Dedicated ~300px datum bridge zone for silky dark-to-light handoff */}
+        {/* Direct ~240px vertical gradient + scroll-linked ramp into #F8F9FA */}
         <div
           ref={bridgeRef}
           aria-hidden="true"
-          className="relative h-[220px] w-full sm:h-[260px] lg:h-[300px]"
+          className="relative h-[240px] w-full overflow-hidden"
+          style={{
+            background:
+              "linear-gradient(180deg, #070709 0%, #0d0f13 18%, #22252c 36%, #4f545e 54%, #9aa0ab 72%, #dcdfe5 88%, #F8F9FA 100%)",
+          }}
         >
-          <motion.div
-            style={{
-              backgroundColor: prefersReducedMotion ? undefined : backgroundColor,
-              borderColor: prefersReducedMotion ? "#E2E4E9" : borderColor,
-            }}
-            className="flex h-full w-full flex-col justify-between border-b"
-          >
-            {/* Architectural datum ticks transitioning from dark hairline to light hairline */}
-            <div className="mx-auto flex w-full max-w-[1360px] items-center justify-between px-6 pt-8 sm:px-10 lg:px-12">
-              <div className="flex items-center gap-3">
-                <span
-                  className="inline-block h-px w-8 bg-[var(--accent-precision)]"
-                  aria-hidden="true"
-                />
-                <motion.span
-                  style={{
-                    color: prefersReducedMotion ? "#A1A6B3" : labelColor,
-                    opacity: prefersReducedMotion ? 1 : labelOpacity,
-                  }}
-                  className="font-mono text-[10px] tracking-[0.14em] uppercase"
-                >
-                  SHIFT {"//"} 01 → GALLERY
-                </motion.span>
-              </div>
-              <motion.span
-                style={{
-                  color: prefersReducedMotion ? "#A1A6B3" : labelColor,
-                  opacity: prefersReducedMotion ? 1 : labelOpacity,
-                }}
-                className="hidden font-mono text-[10px] tracking-[0.14em] uppercase sm:inline"
-              >
-                #070709 → #F8F9FA
-              </motion.span>
-            </div>
-
-            {/* Mechanical scroll-linked datum caliper line */}
-            <div className="mx-auto w-full max-w-[1360px] px-6 sm:px-10 lg:px-12">
-              <div className="relative h-px w-full overflow-hidden">
-                <motion.div
-                  style={{
-                    backgroundColor: prefersReducedMotion
-                      ? "#E2E4E9"
-                      : borderColor,
-                  }}
-                  className="absolute inset-0"
-                />
-                <motion.div
-                  style={{ scaleX: bridgeT }}
-                  className="absolute inset-y-0 left-0 w-full origin-left bg-[var(--accent-precision)]"
-                />
-              </div>
-            </div>
-
-            <div className="mx-auto grid w-full max-w-[1360px] grid-cols-6 gap-4 px-6 pb-8 sm:grid-cols-12 sm:px-10 lg:px-12">
-              {Array.from({ length: 12 }).map((_, i) => (
-                <motion.div
-                  key={i}
-                  style={{
-                    backgroundColor: prefersReducedMotion
-                      ? "#E2E4E9"
-                      : borderColor,
-                  }}
-                  className={`h-3 w-px ${i >= 6 ? "hidden sm:block" : "block"}`}
-                />
-              ))}
-            </div>
-          </motion.div>
+          {/* Subtle scroll-reactive overlay tightens the handoff without creating a flat gray block */}
+          {!prefersReducedMotion ? (
+            <motion.div
+              style={{
+                backgroundColor,
+                opacity: overlayOpacity,
+              }}
+              className="pointer-events-none absolute inset-0"
+            />
+          ) : null}
         </div>
-      </motion.div>
+      </div>
 
       {/* Gallery-white editorial sections */}
       <div className="relative bg-[var(--bg-gallery)] text-[var(--text-light-primary)]">

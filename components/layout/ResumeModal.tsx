@@ -71,7 +71,6 @@ export function ResumeModal() {
       try {
         dialog.showModal();
       } catch {
-        // Fallback when showModal() is restricted in embedded preview frames.
         dialog.setAttribute("open", "");
         queueMicrotask(() => setFallbackOpen(true));
       }
@@ -99,7 +98,6 @@ export function ResumeModal() {
     return () => dialog.removeEventListener("close", handleClose);
   }, [closeResume]);
 
-  // Escape handler only needed when fallback attribute open is active.
   useEffect(() => {
     if (!fallbackOpen) return;
     const onKey = (event: KeyboardEvent) => {
@@ -109,7 +107,6 @@ export function ResumeModal() {
     return () => window.removeEventListener("keydown", onKey);
   }, [fallbackOpen, closeResume]);
 
-  // Safari fallback for closedby="any"
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -200,9 +197,9 @@ export function ResumeModal() {
             />
             <h2
               id={titleId}
-              className="truncate font-mono text-[11px] font-medium tracking-[0.14em] text-[#F4F4F6] uppercase"
+              className="truncate font-sans text-[14.5px] font-medium text-[#F4F4F6]"
             >
-              EXECUTIVE BRIEF // SHUBHAM NAIK (PDF)
+              Executive brief (PDF)
             </h2>
           </div>
 
@@ -211,7 +208,7 @@ export function ResumeModal() {
               href={siteConfig.resumePdfPath}
               download="Shubham-Naik-Executive-Brief.pdf"
               onClick={handleDownloadClick}
-              className="inline-flex h-8 items-center gap-1.5 border border-[var(--accent-precision)] bg-[var(--accent-precision)] px-3 font-mono text-[10px] font-medium tracking-[0.08em] text-[#FFFFFF] uppercase transition-colors hover:border-[var(--accent-precision-hover)] hover:bg-[var(--accent-precision-hover)]"
+              className="inline-flex h-9 items-center gap-1.5 border border-[var(--accent-precision)] bg-[var(--accent-precision)] px-3.5 font-sans text-[13.5px] font-medium text-[#FFFFFF] transition-colors hover:border-[var(--accent-precision-hover)] hover:bg-[var(--accent-precision-hover)]"
             >
               {downloaded ? (
                 <>
@@ -230,19 +227,19 @@ export function ResumeModal() {
               href={siteConfig.resumePdfPath}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-8 items-center gap-1.5 border border-white/15 bg-white/[0.04] px-3 font-mono text-[10px] tracking-[0.08em] text-[#F4F4F6] uppercase transition-colors hover:border-white/40"
+              className="inline-flex h-9 items-center gap-1.5 border border-white/20 bg-white/[0.04] px-3.5 font-sans text-[13.5px] font-medium text-[#F4F4F6] transition-colors hover:border-white/45"
             >
-              <span>Open Tab</span>
-              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              <span>Open in tab</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
 
             <button
               type="button"
               onClick={handleCloseClick}
-              aria-label="Close Executive Brief preview"
-              className="inline-flex h-8 w-8 items-center justify-center border border-white/12 bg-white/[0.03] text-[#A1A6B3] transition-colors hover:border-white/35 hover:text-[#F4F4F6]"
+              aria-label="Close executive brief preview"
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center border border-white/15 bg-white/[0.03] text-[#D1D5DB] transition-colors hover:border-white/40 hover:text-[#FFFFFF]"
             >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </header>
@@ -251,7 +248,7 @@ export function ResumeModal() {
           {isOpen ? (
             <iframe
               src={siteConfig.resumePdfPath}
-              title="Shubham Naik — Executive Brief PDF"
+              title="Shubham Naik Executive Brief PDF"
               className="h-full w-full border-0 bg-white"
             />
           ) : null}

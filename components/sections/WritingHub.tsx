@@ -16,16 +16,16 @@ import {
 } from "@/lib/motion";
 
 export function WritingHub() {
-  const [activeCategory, setActiveCategory] = useState<WritingFilter>("ALL");
+  const [activeCategory, setActiveCategory] = useState<WritingFilter>("All");
   const prefersReducedMotion = useReducedMotion();
 
   const filteredEntries =
-    activeCategory === "ALL"
+    activeCategory === "All"
       ? writingEntries
       : writingEntries.filter((entry) => entry.category === activeCategory);
 
   const countLabel = `Showing ${filteredEntries.length} of ${writingEntries.length} notes${
-    activeCategory === "ALL" ? "" : ` in ${activeCategory}`
+    activeCategory === "All" ? "" : ` in ${activeCategory}`
   }`;
 
   const enterInitial = false;
@@ -45,28 +45,28 @@ export function WritingHub() {
           transition={{ duration: 0.45, ease: MACHINED_EASE }}
           className="flex flex-col gap-4 pb-10 sm:pb-12"
         >
-          <p className="flex items-center gap-2.5 font-mono text-[11px] font-medium tracking-[0.14em] text-[#6B7280] uppercase">
+          <p className="flex items-center gap-2.5 font-sans text-[13.5px] font-medium text-[#374151]">
             <span
               className="inline-block h-1.5 w-1.5 shrink-0 bg-[var(--accent-precision)]"
               aria-hidden="true"
             />
-            <span>02 // Field Notes &amp; Writing</span>
+            <span>Writing</span>
           </p>
 
           <h2
             id="writing-heading"
             className="font-display max-w-[24ch] text-[clamp(2rem,3.6vw,3rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-[#0B0C0E]"
           >
-            Practitioner notes from production
+            Notes from production
           </h2>
 
           <p className="max-w-[62ch] text-[clamp(0.975rem,1.15vw,1.0625rem)] leading-[1.6] text-[#374151]">
-            LinkedIn deep dives and technical carousels on shipping reliable
-            agents, retrieval graphs, and eval harnesses.
+            LinkedIn deep dives and technical carousels on shipping agents,
+            retrieval graphs, and eval harnesses.
           </p>
         </motion.header>
 
-        {/* Monospace Filter Bar & Polite Result Count */}
+        {/* Category Filter Bar & Polite Result Count */}
         <div className="flex flex-col gap-4 pb-6 lg:flex-row lg:items-center lg:justify-between">
           <div
             role="group"
@@ -81,10 +81,10 @@ export function WritingHub() {
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => setActiveCategory(category)}
-                  className={`relative inline-flex cursor-pointer items-center gap-2 border px-3 py-2 font-mono text-[11px] font-medium tracking-[0.08em] uppercase transition-colors duration-200 ${
+                  className={`relative inline-flex cursor-pointer items-center gap-2 border px-3.5 py-2 font-sans text-[13.5px] font-medium transition-colors duration-200 ${
                     isActive
                       ? "border-[#0B0C0E] text-[#FFFFFF]"
-                      : "border-[#E2E4E9] bg-[#FFFFFF] text-[#374151] hover:border-[#0B0C0E]/40 hover:text-[#0B0C0E]"
+                      : "border-[#E2E4E9] bg-[#FFFFFF] text-[#1F2937] hover:border-[#0B0C0E]/40 hover:text-[#0B0C0E]"
                   }`}
                 >
                   {isActive ? (
@@ -116,7 +116,7 @@ export function WritingHub() {
           <p
             aria-live="polite"
             aria-atomic="true"
-            className="font-mono text-[11px] tracking-[0.08em] text-[#6B7280] uppercase tabular-nums"
+            className="font-sans text-[13.5px] text-[#374151] tabular-nums"
           >
             {countLabel}
           </p>
@@ -139,22 +139,22 @@ export function WritingHub() {
                 aria-label={`Read "${entry.title}" (${entry.format}, ${entry.date}) on LinkedIn (opens in new tab)`}
                 className="group block py-6 transition-colors duration-200 hover:bg-[#FFFFFF]/80 sm:px-3 md:py-7"
               >
-                <div className="grid min-w-0 grid-cols-1 items-start gap-3 transition-transform duration-200 ease-[var(--ease-machined)] group-hover:translate-x-1 md:grid-cols-[112px_minmax(0,1fr)_124px_88px] md:items-center md:gap-6 lg:grid-cols-[136px_minmax(0,1fr)_132px_96px]">
+                <div className="grid min-w-0 grid-cols-1 items-start gap-3 transition-transform duration-200 ease-[var(--ease-machined)] group-hover:translate-x-1 md:grid-cols-[148px_minmax(0,1fr)_116px_84px] md:items-center md:gap-6 lg:grid-cols-[164px_minmax(0,1fr)_124px_88px]">
                   {/* Date & Category (mobile meta row merges format on right) */}
                   <div className="flex min-w-0 items-center justify-between gap-3 md:flex-col md:items-start md:justify-start md:gap-1.5">
                     <div className="flex min-w-0 items-center gap-2.5 md:flex-col md:items-start md:gap-1">
                       <time
                         dateTime={entry.date.replace(".", "-")}
-                        className="shrink-0 font-mono text-[12px] font-medium tracking-[0.06em] text-[#6B7280] tabular-nums"
+                        className="shrink-0 font-mono text-[13px] font-medium text-[#374151] tabular-nums"
                       >
                         {entry.date}
                       </time>
-                      <span className="truncate font-mono text-[10px] tracking-[0.1em] text-[#6B7280] uppercase">
+                      <span className="truncate font-sans text-[13px] font-medium text-[#1F2937]">
                         {entry.category}
                       </span>
                     </div>
 
-                    <span className="inline-flex w-fit shrink-0 items-center border border-[#C9CDD6] bg-[#FFFFFF] px-2.5 py-1 font-mono text-[10px] font-medium tracking-[0.1em] text-[#374151] uppercase md:hidden">
+                    <span className="inline-flex w-fit shrink-0 items-center border border-[#C9CDD6] bg-[#FFFFFF] px-2.5 py-1 font-sans text-[13px] font-medium text-[#1F2937] md:hidden">
                       {entry.format}
                     </span>
                   </div>
@@ -164,7 +164,7 @@ export function WritingHub() {
                     <h3 className="font-display text-[1.0625rem] leading-[1.3] font-semibold tracking-[-0.018em] text-[#0B0C0E] sm:text-[1.1875rem]">
                       {entry.title}
                     </h3>
-                    <p className="mt-1.5 max-w-[66ch] text-[14px] leading-[1.55] text-[#374151]">
+                    <p className="mt-1.5 max-w-[66ch] text-[14.5px] leading-[1.58] text-[#374151]">
                       {entry.takeaway}
                     </p>
                   </div>
@@ -172,10 +172,10 @@ export function WritingHub() {
                   {/* Format Badge (desktop column) */}
                   <div className="hidden md:flex md:justify-start">
                     <span
-                      className={`inline-flex w-fit items-center border bg-[#FFFFFF] px-2.5 py-1 font-mono text-[10px] font-medium tracking-[0.1em] uppercase ${
-                        entry.format === "Deep Dive"
+                      className={`inline-flex w-fit items-center border bg-[#FFFFFF] px-2.5 py-1 font-sans text-[13px] font-medium ${
+                        entry.format === "Deep dive"
                           ? "border-[#0B0C0E]/25 text-[#0B0C0E]"
-                          : "border-[#C9CDD6] text-[#374151]"
+                          : "border-[#C9CDD6] text-[#1F2937]"
                       }`}
                     >
                       {entry.format}
@@ -183,7 +183,7 @@ export function WritingHub() {
                   </div>
 
                   {/* Action Affordance */}
-                  <div className="flex items-center gap-1.5 font-mono text-[11px] font-medium tracking-[0.08em] text-[#0B0C0E] uppercase md:justify-end">
+                  <div className="flex items-center gap-1.5 font-sans text-[14px] font-medium text-[#0B0C0E] md:justify-end">
                     <span className="transition-colors duration-200 group-hover:text-[var(--accent-precision-hover)]">
                       Read
                     </span>
@@ -200,14 +200,14 @@ export function WritingHub() {
 
         {/* Quiet Archive Link */}
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-mono text-[11px] tracking-[0.06em] text-[#6B7280] uppercase">
-            Published as technical breakdowns &amp; slide carousels
+          <p className="font-sans text-[13.5px] text-[#374151]">
+            Published as technical breakdowns and slide carousels.
           </p>
           <a
             href={siteConfig.socials.linkedin}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex w-fit items-center gap-1.5 border-b border-[#0B0C0E]/30 pb-0.5 font-mono text-[11px] font-medium tracking-[0.08em] text-[#0B0C0E] uppercase transition-colors duration-200 hover:border-[var(--accent-precision)] hover:text-[var(--accent-precision-hover)]"
+            className="inline-flex w-fit items-center gap-1.5 border-b border-[#0B0C0E]/30 pb-0.5 font-sans text-[14px] font-medium text-[#0B0C0E] transition-colors duration-200 hover:border-[var(--accent-precision)] hover:text-[var(--accent-precision-hover)]"
           >
             <span>All notes on LinkedIn</span>
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

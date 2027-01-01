@@ -33,9 +33,7 @@ export function Hero({ scrollProgress }: HeroProps) {
   const prefersReducedMotion = useReducedMotion();
   const [enableWebGL, setEnableWebGL] = useState(false);
 
-  // Subtle physical parallax depth as user scrolls from Hero across ThemeScrollBridge.
-  const copyParallaxY = useTransform(scrollProgress, [0, 1], [0, -28]);
-  const stageParallaxY = useTransform(scrollProgress, [0, 1], [0, -56]);
+  const copyParallaxY = useTransform(scrollProgress, [0, 1], [0, -32]);
 
   useEffect(() => {
     const mqWidth = window.matchMedia("(min-width: 768px)");
@@ -57,25 +55,51 @@ export function Hero({ scrollProgress }: HeroProps) {
   return (
     <section
       id="hero"
-      className="relative flex min-h-[92vh] w-full flex-col justify-center overflow-x-clip bg-[#070709] pt-24 pb-12 text-[#F4F4F6] sm:pt-28 lg:pb-16"
+      className="relative flex min-h-screen w-full flex-col justify-center overflow-x-clip bg-[#070709] pt-24 pb-16 text-[#F4F4F6] sm:pt-28 lg:pb-20"
     >
-      {/* Subtle monochrome specular top vignette */}
+      {/* Full-bleed 100vw x 100vh WebGL / fallback background stage, zero framing box */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[420px]"
+        className="pointer-events-none absolute inset-0 h-full w-full overflow-hidden"
+      >
+        {enableWebGL ? (
+          <MachinedLattice progress={scrollProgress} />
+        ) : (
+          <WebGLFallback />
+        )}
+      </div>
+
+      {/* Soft dark scrim over left side (and stronger mobile backing) so hero copy holds sharp legibility */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[#070709]/45 md:bg-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(60% 100% at 72% 18%, rgba(255,255,255,0.07) 0%, rgba(7,7,9,0) 70%)",
+            "linear-gradient(90deg, rgba(7,7,9,0.92) 0%, rgba(7,7,9,0.78) 38%, rgba(7,7,9,0.28) 66%, rgba(7,7,9,0.12) 100%)",
         }}
       />
 
-      <div className="relative z-10 mx-auto grid w-full max-w-[1360px] grid-cols-1 items-center gap-12 px-5 sm:px-10 lg:grid-cols-12 lg:gap-10 lg:px-12">
-        {/* Left Column: High-Signal Executive Positioning (7 cols) */}
+      {/* Subtle bottom vignette blending cleanly into ThemeScrollBridge */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-44"
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(7,7,9,0) 0%, rgba(7,7,9,0.95) 100%)",
+        }}
+      />
+
+      {/* Foreground Copy Column (anchored left, unobstructed over right 60% 3D sculpture) */}
+      <div className="relative z-10 mx-auto w-full max-w-[1360px] px-5 sm:px-10 lg:px-12">
         <motion.div
           style={prefersReducedMotion ? undefined : { y: copyParallaxY }}
-          className="flex flex-col lg:col-span-7"
+          className="flex max-w-[650px] flex-col"
         >
-          <p className="anim-machined-rise mb-6 flex items-center gap-2.5 font-mono text-[11px] font-medium tracking-[0.14em] text-[#A1A6B3] uppercase">
+          <p className="anim-machined-rise mb-6 flex items-center gap-2.5 font-sans text-[14px] font-medium text-[#D1D5DB]">
             <span
               className="anim-status-pulse relative inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-precision)]"
               aria-hidden="true"
@@ -83,26 +107,26 @@ export function Hero({ scrollProgress }: HeroProps) {
             <span>{heroContent.eyebrow}</span>
           </p>
 
-          <h1 className="anim-machined-rise anim-machined-delay-1 font-display max-w-[18ch] text-[clamp(2.5rem,5.4vw,4.5rem)] leading-[1.03] font-semibold tracking-[-0.035em] text-[#F4F4F6]">
+          <h1 className="anim-machined-rise anim-machined-delay-1 font-display max-w-[14ch] text-[clamp(2.75rem,5.8vw,4.85rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-[#F4F4F6]">
             {heroContent.headline}
           </h1>
 
-          <p className="anim-machined-rise anim-machined-delay-2 mt-6 max-w-[58ch] text-[clamp(1rem,1.25vw,1.125rem)] leading-[1.65] font-normal text-[#A1A6B3]">
+          <p className="anim-machined-rise anim-machined-delay-2 mt-6 max-w-[56ch] text-[clamp(1.025rem,1.35vw,1.175rem)] leading-[1.65] font-normal text-[#D1D5DB]">
             {heroContent.subheadline}
           </p>
 
-          {/* 3-Cell Machined Metric Strip */}
-          <dl className="anim-machined-rise anim-machined-delay-3 mt-10 grid grid-cols-1 border border-white/10 bg-[#111216]/90 sm:grid-cols-3">
+          {/* 3-Cell Metric Strip with mono reserved strictly for numbers */}
+          <dl className="anim-machined-rise anim-machined-delay-3 mt-10 grid grid-cols-1 border border-white/12 bg-[#0E0F13]/78 backdrop-blur-sm sm:grid-cols-3">
             {heroContent.metrics.map((metric, idx) => (
               <div
                 key={metric.value}
-                className={`group flex flex-col justify-between gap-2 p-5 transition-colors duration-200 hover:bg-white/[0.025] ${
+                className={`group flex flex-col justify-between gap-2 p-5 transition-colors duration-200 hover:bg-white/[0.03] ${
                   idx > 0
                     ? "border-t border-white/10 sm:border-t-0 sm:border-l"
                     : ""
                 }`}
               >
-                <dt className="order-2 font-mono text-[11px] leading-[1.45] tracking-[0.02em] text-[#A1A6B3]">
+                <dt className="order-2 font-sans text-[13.5px] leading-[1.45] font-normal text-[#D1D5DB]">
                   {metric.label}
                 </dt>
                 <dd className="order-1 font-mono text-[clamp(1.25rem,1.9vw,1.5rem)] font-medium tracking-[-0.02em] text-[#F4F4F6] tabular-nums transition-transform duration-200 ease-[var(--ease-machined)] group-hover:translate-x-0.5">
@@ -112,11 +136,11 @@ export function Hero({ scrollProgress }: HeroProps) {
             ))}
           </dl>
 
-          {/* Primary & Secondary CTAs */}
+          {/* Primary & Secondary CTAs (sentence case Geist Sans) */}
           <div className="anim-machined-rise anim-machined-delay-4 mt-9 flex flex-wrap items-center gap-3.5">
             <a
               href={heroContent.primaryCta.href}
-              className="group inline-flex h-12 items-center gap-2.5 border border-[var(--accent-precision)] bg-[var(--accent-precision)] px-6 font-mono text-xs font-medium tracking-[0.08em] text-[#FFFFFF] uppercase transition-[background-color,border-color,transform] duration-200 hover:border-[var(--accent-precision-hover)] hover:bg-[var(--accent-precision-hover)] active:scale-[0.98]"
+              className="group inline-flex h-12 items-center gap-2.5 border border-[var(--accent-precision)] bg-[var(--accent-precision)] px-6 font-sans text-[14.5px] font-medium text-[#FFFFFF] transition-[background-color,border-color,transform] duration-200 hover:border-[var(--accent-precision-hover)] hover:bg-[var(--accent-precision-hover)] active:scale-[0.98]"
             >
               <span>{heroContent.primaryCta.label}</span>
               <ArrowDownRight
@@ -128,56 +152,14 @@ export function Hero({ scrollProgress }: HeroProps) {
             <button
               type="button"
               onClick={() => openSpotlight()}
-              className="inline-flex h-12 cursor-pointer items-center gap-2.5 border border-white/18 bg-transparent px-6 font-mono text-xs font-medium tracking-[0.08em] text-[#F4F4F6] uppercase transition-[border-color,background-color,transform] duration-200 hover:border-white/50 hover:bg-white/[0.05] active:scale-[0.98]"
+              className="inline-flex h-12 cursor-pointer items-center gap-2.5 border border-white/22 bg-[#070709]/45 px-6 font-sans text-[14.5px] font-medium text-[#F4F4F6] backdrop-blur-sm transition-[border-color,background-color,transform] duration-200 hover:border-white/55 hover:bg-white/[0.08] active:scale-[0.98]"
             >
               <Sparkles
-                className="h-3.5 w-3.5 text-[var(--accent-precision)]"
+                className="h-4 w-4 text-[var(--accent-precision)]"
                 aria-hidden="true"
               />
               <span>{heroContent.secondaryCta.label}</span>
             </button>
-          </div>
-        </motion.div>
-
-        {/* Right Column: Reserved Studio WebGL / Fallback Stage (5 cols, explicit height for CLS=0) */}
-        <motion.div
-          style={prefersReducedMotion ? undefined : { y: stageParallaxY }}
-          className="anim-machined-rise anim-machined-delay-2 relative h-[300px] w-full border border-white/10 bg-[#0B0C10] sm:h-[380px] lg:col-span-5 lg:h-[520px]"
-        >
-          {/* Animated specular top datum draw */}
-          <span
-            aria-hidden="true"
-            className="anim-datum-draw pointer-events-none absolute inset-x-0 top-0 z-20 h-px bg-gradient-to-r from-[var(--accent-precision)] via-white/35 to-transparent"
-          />
-
-          {/* Subtle vertical studio scanline sheen */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
-          >
-            <div className="anim-stage-scan h-24 w-full bg-gradient-to-b from-transparent via-white/[0.035] to-transparent" />
-          </div>
-
-          {/* Corner machined registration marks */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute top-3 left-3 z-20 font-mono text-[10px] tracking-[0.14em] text-[#A1A6B3]/80 uppercase"
-          >
-            FIG-01 {"//"} LATTICE
-          </span>
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute right-3 bottom-3 z-20 font-mono text-[10px] tracking-[0.14em] text-[#A1A6B3]/70 uppercase"
-          >
-            {enableWebGL ? "REALTIME R3F" : "STATIC SPECULAR"}
-          </span>
-
-          <div className="relative h-full w-full overflow-hidden">
-            {enableWebGL ? (
-              <MachinedLattice progress={scrollProgress} />
-            ) : (
-              <WebGLFallback />
-            )}
           </div>
         </motion.div>
       </div>

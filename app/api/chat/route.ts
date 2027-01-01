@@ -21,10 +21,10 @@ const MAX_RAW_USER_CHARS = 1000;
 const MAX_IN_MEMORY_KEYS = 5000;
 
 const RATE_LIMIT_MESSAGE =
-  "Rate limit exceeded (15 requests/hour). Please try again later or reach out directly via email.";
+  "You have reached the limit of 15 requests per hour. Please try again later or email Shubham directly.";
 
 const NOT_CONFIGURED_MESSAGE =
-  "Live AI assistant is not configured in this environment yet. Set GROQ_API_KEY (or GOOGLE_GENERATIVE_AI_API_KEY / OPENAI_API_KEY) to enable streaming answers — or reach out directly via email or Executive Brief PDF.";
+  "Ask AI is temporarily unavailable. You can open the Executive Brief PDF or email Shubham directly.";
 
 const messagePartSchema = z.object({
   type: z.string(),

@@ -36,10 +36,10 @@ interface ParsedChatError {
 }
 
 const DEFAULT_NOT_CONFIGURED_MSG =
-  "Live AI assistant is not configured in this environment yet. Set GROQ_API_KEY (or GOOGLE_GENERATIVE_AI_API_KEY / OPENAI_API_KEY) to enable streaming answers — or reach out directly via email or Executive Brief PDF.";
+  "Ask AI is temporarily unavailable. You can open the Executive Brief PDF or email Shubham directly.";
 
 const DEFAULT_RATE_LIMIT_MSG =
-  "Rate limit exceeded (15 requests/hour). Please try again later or reach out directly via email.";
+  "You have reached the limit of 15 requests per hour. Please try again later or email Shubham directly.";
 
 function parseChatError(error: Error): ParsedChatError {
   let statusCode: number | undefined;
@@ -119,7 +119,7 @@ function renderInlineFormatting(text: string, keyPrefix: string): ReactNode[] {
         return (
           <span
             key={key}
-            className="mx-0.5 inline-block border border-[#C85A17]/40 bg-[#C85A17]/10 px-1.5 py-0.5 font-mono text-[11px] tracking-[0.06em] text-[#F4A26E] align-baseline"
+            className="mx-0.5 inline-block border border-[#C85A17]/40 bg-[#C85A17]/10 px-1.5 py-0.5 font-mono text-[12px] text-[#F4A26E] align-baseline"
           >
             {inner}
           </span>
@@ -128,7 +128,7 @@ function renderInlineFormatting(text: string, keyPrefix: string): ReactNode[] {
       return (
         <code
           key={key}
-          className="border border-white/10 bg-white/5 px-1 py-0.5 font-mono text-[12px] text-[#E5E7EB]"
+          className="border border-white/10 bg-white/5 px-1 py-0.5 font-mono text-[12.5px] text-[#E5E7EB]"
         >
           {inner}
         </code>
@@ -138,7 +138,7 @@ function renderInlineFormatting(text: string, keyPrefix: string): ReactNode[] {
       return (
         <span
           key={key}
-          className="mx-0.5 inline-block border border-[#C85A17]/40 bg-[#C85A17]/10 px-1.5 py-0.5 font-mono text-[11px] tracking-[0.06em] text-[#F4A26E] align-baseline"
+          className="mx-0.5 inline-block border border-[#C85A17]/40 bg-[#C85A17]/10 px-1.5 py-0.5 font-mono text-[12px] text-[#F4A26E] align-baseline"
         >
           {segment}
         </span>
@@ -151,7 +151,7 @@ function renderInlineFormatting(text: string, keyPrefix: string): ReactNode[] {
 function AssistantMessageText({ text, messageId }: { text: string; messageId: string }) {
   const lines = text.split("\n");
   return (
-    <div className="space-y-1.5 text-[14px] leading-relaxed text-[#D4D7DF]">
+    <div className="space-y-1.5 text-[14.5px] leading-relaxed text-[#E5E7EB]">
       {lines.map((line, index) => {
         const trimmed = line.trim();
         if (!trimmed) {
@@ -451,9 +451,9 @@ export function SpotlightModal() {
             />
             <h2
               id={titleId}
-              className="truncate font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#F4F4F6]"
+              className="truncate font-sans text-[14.5px] font-medium text-[#F4F4F6]"
             >
-              ASK AI // GROUNDED BRIEF
+              Ask AI
             </h2>
           </div>
 
@@ -462,20 +462,20 @@ export function SpotlightModal() {
               <button
                 type="button"
                 onClick={handleResetThread}
-                className="inline-flex items-center gap-1.5 border border-white/10 bg-white/[0.03] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[#A1A6B3] transition-colors hover:border-white/20 hover:text-[#F4F4F6]"
+                className="inline-flex items-center gap-1.5 border border-white/10 bg-white/[0.03] px-2.5 py-1 font-sans text-[13px] font-medium text-[#D1D5DB] transition-colors hover:border-white/20 hover:text-[#F4F4F6]"
               >
                 <RotateCcw className="h-3 w-3" aria-hidden="true" />
                 <span className="hidden sm:inline">Reset</span>
               </button>
             )}
-            <kbd className="hidden border border-white/12 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] tracking-[0.08em] text-[#A1A6B3] sm:inline-block">
-              ESC
+            <kbd className="hidden border border-white/12 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[11px] text-[#D1D5DB] sm:inline-block">
+              Esc
             </kbd>
             <button
               type="button"
               onClick={handleCloseClick}
               aria-label="Close AI assistant"
-              className="inline-flex cursor-pointer items-center justify-center border border-white/10 bg-white/[0.03] p-1.5 text-[#A1A6B3] transition-colors hover:border-white/25 hover:text-[#F4F4F6]"
+              className="inline-flex cursor-pointer items-center justify-center border border-white/10 bg-white/[0.03] p-1.5 text-[#D1D5DB] transition-colors hover:border-white/25 hover:text-[#F4F4F6]"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -487,18 +487,18 @@ export function SpotlightModal() {
         {messages.length === 0 ? (
           <div className="space-y-5 py-2">
             <div className="space-y-1.5">
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A1A6B3]">
-                Verified Context · Toast / SAP Joule / Accenture
+              <p className="font-sans text-[13.5px] font-medium text-[#E5E7EB]">
+                Context: Toast, SAP Joule, and Accenture
               </p>
-              <p className="max-w-[56ch] text-[14px] leading-relaxed text-[#D4D7DF]">
+              <p className="max-w-[56ch] text-[14.5px] leading-relaxed text-[#D1D5DB]">
                 Ask about {siteConfig.name}&apos;s deterministic retrieval architecture,
                 0-to-1 AI product delivery scope, or advisory and mentorship availability.
               </p>
             </div>
 
             <div className="space-y-2">
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6B7280]">
-                Executive Prompts
+              <p className="font-sans text-[13px] font-medium text-[#D1D5DB]">
+                Suggested questions
               </p>
               <div className="flex flex-col gap-2">
                 {STARTER_PROMPTS.map((prompt) => (
@@ -507,11 +507,11 @@ export function SpotlightModal() {
                     type="button"
                     disabled={isBusy}
                     onClick={() => submitPrompt(prompt)}
-                    className="group flex w-full items-center justify-between gap-3 border border-white/10 bg-[#111216]/90 px-3.5 py-2.5 text-left text-[13px] leading-snug text-[#E5E7EB] transition-colors hover:border-[#C85A17]/60 hover:bg-[#C85A17]/[0.07] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="group flex w-full items-center justify-between gap-3 border border-white/10 bg-[#111216]/90 px-3.5 py-2.5 text-left font-sans text-[14px] leading-snug text-[#E5E7EB] transition-colors hover:border-[#C85A17]/60 hover:bg-[#C85A17]/[0.07] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <span className="min-w-0 flex-1">{prompt}</span>
                     <ArrowUpRight
-                      className="h-3.5 w-3.5 shrink-0 text-[#6B7280] transition-colors group-hover:text-[#C85A17]"
+                      className="h-3.5 w-3.5 shrink-0 text-[#D1D5DB] transition-colors group-hover:text-[#C85A17]"
                       aria-hidden="true"
                     />
                   </button>
@@ -537,14 +537,11 @@ export function SpotlightModal() {
                       : "space-y-1.5"
                   }
                 >
-                  <div className="mb-1 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#A1A6B3]">
-                    <span>{isUser ? "YOU" : "BRIEF ENGINE"}</span>
-                    {!isUser && (
-                      <span className="text-[#6B7280]">· GROUNDED</span>
-                    )}
+                  <div className="mb-1 flex items-center gap-2 font-sans text-[13px] font-medium text-[#D1D5DB]">
+                    <span>{isUser ? "You" : "Assistant"}</span>
                   </div>
                   {isUser ? (
-                    <p className="break-words text-[14px] leading-relaxed text-[#F4F4F6]">
+                    <p className="break-words text-[14.5px] leading-relaxed text-[#F4F4F6]">
                       {textContent}
                     </p>
                   ) : (
@@ -565,17 +562,17 @@ export function SpotlightModal() {
             className="mt-4 flex items-center justify-between gap-3 border-t border-white/10 pt-3"
             aria-live="polite"
           >
-            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[#A1A6B3]">
+            <div className="flex items-center gap-2 font-sans text-[13.5px] font-medium text-[#D1D5DB]">
               <span
                 className="h-1.5 w-1.5 bg-[#C85A17] motion-safe:animate-pulse"
                 aria-hidden="true"
               />
-              <span>{status === "submitted" ? "Querying…" : "Streaming…"}</span>
+              <span>{status === "submitted" ? "Thinking…" : "Writing…"}</span>
             </div>
             <button
               type="button"
               onClick={() => stop()}
-              className="inline-flex items-center gap-1.5 border border-white/15 bg-white/[0.04] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#F4F4F6] transition-colors hover:border-[#C85A17]"
+              className="inline-flex items-center gap-1.5 border border-white/15 bg-white/[0.04] px-2.5 py-1 font-sans text-[13px] font-medium text-[#F4F4F6] transition-colors hover:border-[#C85A17]"
             >
               <Square className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
               Stop
@@ -595,10 +592,10 @@ export function SpotlightModal() {
                 aria-hidden="true"
               />
               <div className="min-w-0 space-y-1">
-                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#F4A26E]">
-                  Live AI Not Configured
+                <p className="font-sans text-[14px] font-medium text-[#F4A26E]">
+                  Assistant unavailable
                 </p>
-                <p className="text-[13px] leading-relaxed text-[#D4D7DF]">
+                <p className="text-[14px] leading-relaxed text-[#E5E7EB]">
                   {parsedError.message}
                 </p>
               </div>
@@ -608,14 +605,14 @@ export function SpotlightModal() {
                 href={siteConfig.resumePdfPath}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 border border-white/15 bg-white/[0.04] px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-[#F4F4F6] transition-colors hover:border-[#C85A17]"
+                className="inline-flex items-center gap-1.5 border border-white/15 bg-white/[0.04] px-3 py-1.5 font-sans text-[13.5px] font-medium text-[#F4F4F6] transition-colors hover:border-[#C85A17]"
               >
                 <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                 Executive Brief PDF
               </a>
               <a
                 href={`mailto:${siteConfig.email}?subject=${encodeURIComponent(siteConfig.availability.advisorySubject)}`}
-                className="inline-flex items-center gap-1.5 border border-[#C85A17] bg-[#C85A17] px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-[#F4F4F6] transition-colors hover:bg-[#A8480E]"
+                className="inline-flex items-center gap-1.5 border border-[#C85A17] bg-[#C85A17] px-3 py-1.5 font-sans text-[13.5px] font-medium text-[#F4F4F6] transition-colors hover:bg-[#A8480E]"
               >
                 <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                 Email Shubham
@@ -635,20 +632,20 @@ export function SpotlightModal() {
                 aria-hidden="true"
               />
               <div className="min-w-0 space-y-0.5">
-                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#F4A26E]">
-                  Hourly Limit Reached
+                <p className="font-sans text-[14px] font-medium text-[#F4A26E]">
+                  Hourly limit reached
                 </p>
-                <p className="text-[13px] leading-relaxed text-[#D4D7DF]">
+                <p className="text-[14px] leading-relaxed text-[#E5E7EB]">
                   {parsedError.message}
                 </p>
               </div>
             </div>
             <a
               href={`mailto:${siteConfig.email}`}
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 border border-white/15 bg-white/[0.04] px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-[#F4F4F6] transition-colors hover:border-[#C85A17]"
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 border border-white/15 bg-white/[0.04] px-3 py-1.5 font-sans text-[13.5px] font-medium text-[#F4F4F6] transition-colors hover:border-[#C85A17]"
             >
               <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-              Email Direct
+              Email directly
             </a>
           </div>
         )}
@@ -656,7 +653,7 @@ export function SpotlightModal() {
         {parsedError?.kind === "validation" && (
           <div
             role="alert"
-            className="mt-4 flex items-start gap-2.5 border border-[#C85A17]/50 bg-[#111216] p-3.5 text-[13px] text-[#E5E7EB]"
+            className="mt-4 flex items-start gap-2.5 border border-[#C85A17]/50 bg-[#111216] p-3.5 text-[14px] text-[#E5E7EB]"
           >
             <AlertCircle
               className="mt-0.5 h-4 w-4 shrink-0 text-[#C85A17]"
@@ -676,7 +673,7 @@ export function SpotlightModal() {
                 className="mt-0.5 h-4 w-4 shrink-0 text-[#C85A17]"
                 aria-hidden="true"
               />
-              <p className="text-[13px] leading-relaxed text-[#D4D7DF]">
+              <p className="text-[14px] leading-relaxed text-[#E5E7EB]">
                 {parsedError.message}
               </p>
             </div>
@@ -684,14 +681,14 @@ export function SpotlightModal() {
               <button
                 type="button"
                 onClick={() => regenerate()}
-                className="inline-flex items-center gap-1.5 border border-white/15 bg-white/[0.04] px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-[#F4F4F6] transition-colors hover:border-[#C85A17]"
+                className="inline-flex items-center gap-1.5 border border-white/15 bg-white/[0.04] px-3 py-1.5 font-sans text-[13.5px] font-medium text-[#F4F4F6] transition-colors hover:border-[#C85A17]"
               >
                 <RotateCcw className="h-3 w-3" aria-hidden="true" />
                 Retry
               </button>
               <a
                 href={`mailto:${siteConfig.email}`}
-                className="inline-flex items-center gap-1.5 border border-white/15 bg-transparent px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-[#A1A6B3] transition-colors hover:text-[#F4F4F6]"
+                className="inline-flex items-center gap-1.5 border border-white/15 bg-transparent px-3 py-1.5 font-sans text-[13.5px] font-medium text-[#D1D5DB] transition-colors hover:text-[#F4F4F6]"
               >
                 Email
               </a>
@@ -716,7 +713,7 @@ export function SpotlightModal() {
           <p
             id={validationId}
             role="alert"
-            className="mb-2 font-mono text-[11px] text-[#F4A26E]"
+            className="mb-2 font-sans text-[13.5px] text-[#F4A26E]"
           >
             {clientError}
           </p>
@@ -740,31 +737,32 @@ export function SpotlightModal() {
             disabled={isBusy}
             aria-invalid={hasErrorBanner && (isOverLimit || Boolean(clientError)) ? true : undefined}
             aria-describedby={describedByIds}
-            placeholder="Ask about SYS-01, Toast product scope, or advisory…"
-            className="min-h-[48px] max-h-[120px] min-w-0 flex-1 resize-none rounded-none border border-white/12 bg-[#111216] px-3 py-2 text-[14px] leading-snug text-[#F4F4F6] placeholder:text-[#6B7280] focus:border-[#C85A17] focus:outline-none disabled:opacity-60"
+            placeholder="Ask about SYS-01, Toast scope, or advisory…"
+            className="min-h-[48px] max-h-[120px] min-w-0 flex-1 resize-none rounded-none border border-white/12 bg-[#111216] px-3 py-2 text-[14.5px] leading-snug text-[#F4F4F6] placeholder:text-[#9CA3AF] focus:border-[#C85A17] focus:outline-none disabled:opacity-60"
           />
           <button
             type="submit"
             disabled={isBusy || trimmedLength === 0 || isOverLimit}
             aria-label="Send message"
-            className="inline-flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-none border border-[#C85A17] bg-[#C85A17] text-[#F4F4F6] transition-colors hover:border-[#A8480E] hover:bg-[#A8480E] disabled:cursor-not-allowed disabled:border-white/10 disabled:bg-white/[0.06] disabled:text-[#6B7280]"
+            className="inline-flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-none border border-[#C85A17] bg-[#C85A17] text-[#F4F4F6] transition-colors hover:border-[#A8480E] hover:bg-[#A8480E] disabled:cursor-not-allowed disabled:border-white/10 disabled:bg-white/[0.06] disabled:text-[#9CA3AF]"
           >
             <ArrowUp className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="mt-2 flex items-center justify-between gap-3 font-mono text-[10px] tracking-[0.08em] text-[#6B7280]">
+        <div className="mt-2 flex items-center justify-between gap-3 font-sans text-[13px] text-[#D1D5DB]">
           <span className="truncate">
-            ENTER TO SEND · SHIFT+ENTER NEWLINE · 15 REQ/HR
+            Enter to send · Shift+Enter for newline ·{" "}
+            <span className="font-mono text-[12px] tabular-nums">15 req/hr</span>
           </span>
           <span
             id={counterId}
             className={
               isOverLimit
-                ? "shrink-0 font-medium text-[#C85A17]"
+                ? "shrink-0 font-mono text-[12px] font-semibold text-[#F4A26E] tabular-nums"
                 : isNearLimit
-                  ? "shrink-0 text-[#F4A26E]"
-                  : "shrink-0 text-[#A1A6B3]"
+                  ? "shrink-0 font-mono text-[12px] text-[#F4A26E] tabular-nums"
+                  : "shrink-0 font-mono text-[12px] text-[#E5E7EB] tabular-nums"
             }
           >
             {charCount} / {MAX_INPUT_CHARS}

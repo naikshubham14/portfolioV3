@@ -1,10 +1,10 @@
 export type WritingCategory =
-  | "PRODUCTION AGENTS"
-  | "RETRIEVAL"
-  | "EVALS"
-  | "AI SAFETY";
+  | "Production agents"
+  | "Retrieval"
+  | "Evals"
+  | "AI safety";
 
-export type WritingFormat = "Carousel" | "Deep Dive";
+export type WritingFormat = "Carousel" | "Deep dive";
 
 export interface WritingEntry {
   id: string;
@@ -17,12 +17,12 @@ export interface WritingEntry {
 }
 
 export const writingCategories = [
-  "ALL",
-  "PRODUCTION AGENTS",
-  "RETRIEVAL",
-  "EVALS",
-  "AI SAFETY",
-] as const satisfies readonly ("ALL" | WritingCategory)[];
+  "All",
+  "Production agents",
+  "Retrieval",
+  "Evals",
+  "AI safety",
+] as const satisfies readonly ("All" | WritingCategory)[];
 
 export type WritingFilter = (typeof writingCategories)[number];
 
@@ -35,11 +35,11 @@ export const writingEntries: WritingEntry[] = [
     id: "deterministic-ast-symbol-graph-retrieval",
     date: "2026.11",
     title:
-      "Deterministic AST & symbol-graph retrieval vs. chunked semantic search",
+      "Deterministic AST and symbol-graph retrieval vs. chunked semantic search",
     takeaway:
-      "Why fixed-token embeddings drop cross-file call sites—and how graph traversal lifted code-context completeness from 65% to 95%.",
-    category: "RETRIEVAL",
-    format: "Deep Dive",
+      "Why fixed-token embeddings miss cross-file call sites, and how graph traversal raised code-context completeness from 65% to 95%.",
+    category: "Retrieval",
+    format: "Deep dive",
     // TODO: Replace with exact LinkedIn post URL
     url: "https://linkedin.com/in/shubham-rajan-naik",
   },
@@ -47,10 +47,10 @@ export const writingEntries: WritingEntry[] = [
     id: "agent-token-cost-pruning-escalation",
     date: "2026.09",
     title:
-      "Cutting agent token cost ~60% with context pruning & tiered escalation",
+      "Cutting agent token cost ~60% with context pruning and tiered escalation",
     takeaway:
-      "Route routine steps to compact models, prune dead tool traces before synthesis, and reserve frontier reasoning for ambiguous branches.",
-    category: "PRODUCTION AGENTS",
+      "Route routine steps to compact models, prune dead tool traces before synthesis, and save frontier reasoning for ambiguous branches.",
+    category: "Production agents",
     format: "Carousel",
     // TODO: Replace with exact LinkedIn post URL
     url: "https://linkedin.com/in/shubham-rajan-naik",
@@ -59,11 +59,11 @@ export const writingEntries: WritingEntry[] = [
     id: "llm-judge-dynamic-unit-test-evals",
     date: "2026.07",
     title:
-      "LLM-as-a-judge + dynamic unit-test eval harnesses that catch silent regressions",
+      "LLM-as-a-judge and dynamic unit-test evals that catch silent regressions",
     takeaway:
-      "Pairing deterministic assertion runners with calibrated rubric judges so prompt and retrieval edits cannot slip past CI.",
-    category: "EVALS",
-    format: "Deep Dive",
+      "Pairing deterministic assertions with calibrated rubric judges so prompt and retrieval changes cannot slip past CI.",
+    category: "Evals",
+    format: "Deep dive",
     // TODO: Replace with exact LinkedIn post URL
     url: "https://linkedin.com/in/shubham-rajan-naik",
   },
@@ -71,10 +71,10 @@ export const writingEntries: WritingEntry[] = [
     id: "policy-gates-multi-agent-workflows",
     date: "2026.04",
     title:
-      "Policy gates & guardrails for enterprise multi-agent workflows before launch",
+      "Policy gates and guardrails for enterprise multi-agent workflows",
     takeaway:
-      "Enforcing schema contracts, least-privilege tool scopes, and reversible side-effect checkpoints outside the model context.",
-    category: "AI SAFETY",
+      "Enforcing schema contracts, least-privilege tool scopes, and reversible checkpoints outside the model context.",
+    category: "AI safety",
     format: "Carousel",
     // TODO: Replace with exact LinkedIn post URL
     url: "https://linkedin.com/in/shubham-rajan-naik",
@@ -85,8 +85,8 @@ export const writingEntries: WritingEntry[] = [
     title:
       "Embedding fine-tuning pitfalls: when domain adapters beat bigger models",
     takeaway:
-      "Hard-negative mining on proprietary jargon and real query logs often outperforms a 4× jump in general embedding dimensionality.",
-    category: "RETRIEVAL",
+      "Hard-negative mining on domain jargon and real query logs often beats a 4× jump in general embedding dimensionality.",
+    category: "Retrieval",
     format: "Carousel",
     // TODO: Replace with exact LinkedIn post URL
     url: "https://linkedin.com/in/shubham-rajan-naik",
@@ -95,11 +95,11 @@ export const writingEntries: WritingEntry[] = [
     id: "zero-to-one-production-agent-standards",
     date: "2025.10",
     title:
-      "Moving from fragile demo chains to 0-to-1 production agent standards",
+      "Moving from fragile demo chains to production agent standards",
     takeaway:
-      "The telemetry traces, bounded retry budgets, fallbacks, and handoff contracts required before an agent serves real traffic.",
-    category: "PRODUCTION AGENTS",
-    format: "Deep Dive",
+      "The traces, retry budgets, fallbacks, and handoff contracts an agent needs before it serves real traffic.",
+    category: "Production agents",
+    format: "Deep dive",
     // TODO: Replace with exact LinkedIn post URL
     url: "https://linkedin.com/in/shubham-rajan-naik",
   },
