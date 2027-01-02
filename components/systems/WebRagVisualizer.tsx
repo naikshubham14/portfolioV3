@@ -6,101 +6,122 @@ import { MACHINED_EASE } from "@/lib/motion";
 
 type RagVizMode = "raw" | "parser";
 
-interface DomBlock {
+interface PageZone {
   id: string;
   label: string;
-  // Normalized rect inside webpage wireframe [0..1]
+  shortLabel: string;
+  // Normalized rect inside inner enterprise webpage blueprint [0..1]
   rx: number;
   ry: number;
   rw: number;
   rh: number;
   isBoilerplate: boolean;
-  kind: "nav" | "cookie" | "sidebar" | "section" | "table" | "footer";
+  kind: "nav" | "cookie" | "hero" | "table" | "sidebar" | "legal";
+  chunkTags: readonly string[];
 }
 
-const DOM_BLOCKS: readonly DomBlock[] = [
+const PAGE_ZONES: readonly PageZone[] = [
   {
-    id: "nav",
-    label: "NAV",
-    rx: 0.06,
-    ry: 0.06,
-    rw: 0.88,
+    id: "top-nav",
+    label: "TOP NAV",
+    shortLabel: "NAV",
+    rx: 0.03,
+    ry: 0.03,
+    rw: 0.94,
     rh: 0.1,
     isBoilerplate: true,
     kind: "nav",
+    chunkTags: ["NAV_MENU"],
+  },
+  {
+    id: "cookie-banner",
+    label: "COOKIE BANNER",
+    shortLabel: "COOKIE",
+    rx: 0.03,
+    ry: 0.16,
+    rw: 0.94,
+    rh: 0.095,
+    isBoilerplate: true,
+    kind: "cookie",
+    chunkTags: ["COOKIE_UI"],
+  },
+  {
+    id: "hero-body",
+    label: "HERO & BODY COPY",
+    shortLabel: "HERO COPY",
+    rx: 0.03,
+    ry: 0.285,
+    rw: 0.65,
+    rh: 0.26,
+    isBoilerplate: false,
+    kind: "hero",
+    chunkTags: ["HERO_01", "BODY_02"],
   },
   {
     id: "sidebar",
-    label: "SIDE",
-    rx: 0.06,
-    ry: 0.21,
-    rw: 0.21,
-    rh: 0.44,
+    label: "SIDEBAR WIDGET",
+    shortLabel: "SIDE",
+    rx: 0.71,
+    ry: 0.285,
+    rw: 0.26,
+    rh: 0.525,
     isBoilerplate: true,
     kind: "sidebar",
+    chunkTags: ["SIDE_PROMO"],
   },
   {
-    id: "section-1",
-    label: "H1",
-    rx: 0.32,
-    ry: 0.21,
-    rw: 0.62,
-    rh: 0.18,
-    isBoilerplate: false,
-    kind: "section",
-  },
-  {
-    id: "table",
-    label: "TBL",
-    rx: 0.32,
-    ry: 0.43,
-    rw: 0.62,
-    rh: 0.22,
+    id: "spec-table",
+    label: "PRICING / SPEC TABLE",
+    shortLabel: "SPEC TABLE",
+    rx: 0.03,
+    ry: 0.575,
+    rw: 0.65,
+    rh: 0.235,
     isBoilerplate: false,
     kind: "table",
+    chunkTags: ["SPEC_01", "SPEC_02"],
   },
   {
-    id: "cookie",
-    label: "COOKIE",
-    rx: 0.06,
-    ry: 0.69,
-    rw: 0.88,
-    rh: 0.09,
-    isBoilerplate: true,
-    kind: "cookie",
-  },
-  {
-    id: "footer",
-    label: "LEGAL",
-    rx: 0.06,
-    ry: 0.82,
-    rw: 0.88,
-    rh: 0.12,
+    id: "legal",
+    label: "LEGAL DISCLAIMER",
+    shortLabel: "LEGAL",
+    rx: 0.03,
+    ry: 0.84,
+    rw: 0.94,
+    rh: 0.13,
     isBoilerplate: false,
-    kind: "footer",
+    kind: "legal",
+    chunkTags: ["LEGAL_01", "LEGAL_02"],
   },
 ];
 
-interface RawChunk {
-  sourceIdx: number;
-  tx: number;
-  ty: number;
-  w: number;
-  h: number;
-  rot: number;
-  phase: number;
-}
+const CLEAN_CHUNKS = [
+  { label: "HERO_01 · headline", short: "HERO_01", triggerY: 0.36 },
+  { label: "BODY_02 · value prop", short: "BODY_02", triggerY: 0.49 },
+  { label: "SPEC_01 · tier matrix", short: "SPEC_01", triggerY: 0.64 },
+  { label: "SPEC_02 · SLA table", short: "SPEC_02", triggerY: 0.74 },
+  { label: "LEGAL_01 · disclosure", short: "LEGAL_01", triggerY: 0.87 },
+  { label: "LEGAL_02 · terms", short: "LEGAL_02", triggerY: 0.93 },
+] as const;
 
-const RAW_CHUNKS: readonly RawChunk[] = [
-  { sourceIdx: 0, tx: 0.18, ty: 0.16, w: 30, h: 11, rot: -0.18, phase: 0.2 },
-  { sourceIdx: 1, tx: 0.42, ty: 0.28, w: 24, h: 13, rot: 0.24, phase: 1.1 },
-  { sourceIdx: 2, tx: 0.28, ty: 0.44, w: 34, h: 12, rot: -0.11, phase: 2.0 },
-  { sourceIdx: 3, tx: 0.56, ty: 0.48, w: 28, h: 14, rot: 0.16, phase: 2.9 },
-  { sourceIdx: 4, tx: 0.32, ty: 0.66, w: 32, h: 10, rot: -0.22, phase: 3.7 },
-  { sourceIdx: 5, tx: 0.52, ty: 0.72, w: 29, h: 12, rot: 0.12, phase: 4.5 },
-  { sourceIdx: 0, tx: 0.68, ty: 0.26, w: 22, h: 10, rot: 0.28, phase: 5.2 },
-  { sourceIdx: 4, tx: 0.64, ty: 0.62, w: 26, h: 10, rot: -0.16, phase: 0.8 },
-];
+const RAW_NOISE_CHUNKS = [
+  { label: "NAV + menu + search", widthFrac: 0.94, offsetX: 0, noisy: true },
+  { label: "COOKIE accept banner", widthFrac: 0.78, offsetX: 6, noisy: true },
+  { label: "HERO truncated + side...", widthFrac: 0.88, offsetX: -2, noisy: false },
+  { label: "SIDEBAR promo links", widthFrac: 0.72, offsetX: 10, noisy: true },
+  { label: "TABLE split mid-row", widthFrac: 0.85, offsetX: 3, noisy: false },
+  { label: "FOOTER + legal mixed", widthFrac: 0.91, offsetX: -3, noisy: true },
+] as const;
+
+const COMPLIANCE_CHECKS = [
+  { label: "DOM diff isolated", short: "DOM diff isolated", triggerY: 0.45 },
+  { label: "Disclaimers intact", short: "Disclaimers intact", triggerY: 0.86 },
+  {
+    label: "Ready for sign-off · 2.5h",
+    short: "Ready · 2.5h",
+    triggerY: 0.94,
+  },
+] as const;
 
 function drawRoundedRect(
   ctx: CanvasRenderingContext2D,
@@ -124,33 +145,15 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
-function drawInstrumentGrid(
-  ctx: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-) {
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let gx = 48; gx < width; gx += 48) {
-    ctx.moveTo(gx + 0.5, 0);
-    ctx.lineTo(gx + 0.5, height);
-  }
-  for (let gy = 48; gy < height; gy += 48) {
-    ctx.moveTo(0, gy + 0.5);
-    ctx.lineTo(width, gy + 0.5);
-  }
-  ctx.stroke();
-}
-
 interface WebRagVisualizerProps {
   isActiveTab?: boolean;
 }
 
 /**
- * Interactive HTML5 2D Canvas strip comparing naive enterprise web scraping into a
- * congested 4h manual review queue against custom DOM parsing feeding a Vector KB
- * + RAG agent (-15% search) and a Compliance Diff + Approver Sign-off gate (2.5h/page).
+ * Split-pane vertical DOM X-ray scanner and live output inspector for SYS-03.
+ * Left 52%: detailed enterprise webpage wireframe swept top-to-bottom by a
+ * horizontal burnt-copper laser. Right 48%: stacked Indexed Vector Chunks and
+ * Compliance Review Queue trays (zero node-and-wire flowcharts).
  */
 export function WebRagVisualizer({
   isActiveTab = true,
@@ -191,464 +194,522 @@ export function WebRagVisualizer({
     let lastTime = startTime;
     let blend = modeRef.current === "parser" ? 1 : 0; // 0 = raw, 1 = parser
 
-    const drawWireframe = (
-      wfX: number,
-      wfY: number,
-      wfW: number,
-      wfH: number,
-      scanNorm: number, // [0..1] scanner position inside wireframe
-      parserBlend: number,
-      compact: boolean,
-    ) => {
-      // Browser frame chrome
-      ctx.save();
-      ctx.fillStyle = "rgba(14, 15, 19, 0.94)";
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+    const draw = (tSec: number, staticFrame: boolean) => {
+      ctx.clearRect(0, 0, width, height);
+
+      // Subtle dark instrument grid backing on #070709
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.032)";
       ctx.lineWidth = 1;
-      drawRoundedRect(ctx, wfX, wfY, wfW, wfH, 2);
+      ctx.beginPath();
+      for (let gx = 48; gx < width; gx += 48) {
+        ctx.moveTo(gx + 0.5, 0);
+        ctx.lineTo(gx + 0.5, height);
+      }
+      for (let gy = 48; gy < height; gy += 48) {
+        ctx.moveTo(0, gy + 0.5);
+        ctx.lineTo(width, gy + 0.5);
+      }
+      ctx.stroke();
+
+      const compact = width < 580;
+      const splitX = Math.round(width * 0.52);
+
+      // Crisp vertical pane divider separating blueprint (52%) from live output (48%)
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(splitX + 0.5, 0);
+      ctx.lineTo(splitX + 0.5, height);
+      ctx.stroke();
+
+      // Horizontal top-to-bottom laser progress in Parser mode (loops smoothly with brief hold at bottom)
+      const cycleSec = 6.8;
+      const cyclePhase = staticFrame ? 0.92 : (tSec % cycleSec) / cycleSec;
+      const scanNorm = staticFrame ? 1.0 : Math.min(1, cyclePhase / 0.72);
+
+      // ================================================================
+      // LEFT 52%: ENTERPRISE PAGE BLUEPRINT
+      // ================================================================
+      const padL = compact ? 8 : 16;
+      const padR = compact ? 8 : 16;
+      const docX = padL;
+      const docY = compact ? 10 : 12;
+      const docW = Math.max(120, splitX - padL - padR);
+      const docH = height - (compact ? 20 : 24);
+      const chromeH = compact ? 16 : 20;
+
+      // Browser outer blueprint frame
+      ctx.fillStyle = "#0B0C10";
+      ctx.strokeStyle =
+        blend > 0.4
+          ? "rgba(255, 255, 255, 0.2)"
+          : "rgba(156, 163, 175, 0.34)";
+      ctx.lineWidth = 1;
+      drawRoundedRect(ctx, docX, docY, docW, docH, 2);
       ctx.fill();
       ctx.stroke();
 
-      // Tiny browser titlebar header dots
-      const chromeH = 13;
+      // Titlebar hairline + dots + filename
       ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
       ctx.beginPath();
-      ctx.moveTo(wfX, wfY + chromeH + 0.5);
-      ctx.lineTo(wfX + wfW, wfY + chromeH + 0.5);
+      ctx.moveTo(docX, docY + chromeH + 0.5);
+      ctx.lineTo(docX + docW, docY + chromeH + 0.5);
       ctx.stroke();
 
       for (let d = 0; d < 3; d += 1) {
-        ctx.fillStyle = "rgba(255, 255, 255, 0.24)";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
         ctx.beginPath();
-        ctx.arc(wfX + 7 + d * 6, wfY + chromeH / 2, 1.3, 0, Math.PI * 2);
+        ctx.arc(docX + 8 + d * 6, docY + chromeH / 2, 1.5, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      ctx.font = `500 7.5px ${monoFont}`;
+      ctx.font = `500 ${compact ? 7.5 : 8.8}px ${monoFont}`;
       ctx.textAlign = "right";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = "rgba(161, 166, 179, 0.72)";
-      ctx.fillText("DOM", wfX + wfW - 6, wfY + chromeH / 2 + 0.5);
+      ctx.fillStyle = "rgba(161, 166, 179, 0.8)";
+      ctx.fillText(
+        compact ? "page.html" : "enterprise-campaign.html",
+        docX + docW - 7,
+        docY + chromeH / 2 + 0.5,
+      );
 
-      const innerX = wfX + 2;
-      const innerY = wfY + chromeH + 2;
-      const innerW = wfW - 4;
-      const innerH = wfH - chromeH - 4;
+      const innerX = docX + 2;
+      const innerY = docY + chromeH + 2;
+      const innerW = docW - 4;
+      const innerH = docH - chromeH - 4;
 
-      // Render each enterprise DOM block
-      for (const block of DOM_BLOCKS) {
-        const bx = innerX + block.rx * innerW;
-        const by = innerY + block.ry * innerH;
-        const bw = block.rw * innerW;
-        const bh = block.rh * innerH;
-        const blockMidNorm = block.rx + block.rw * 0.5;
-        const scanned = Math.max(0, Math.min(1, (scanNorm - block.rx) / 0.16));
+      // Render all 6 labeled DOM zones
+      for (let zi = 0; zi < PAGE_ZONES.length; zi += 1) {
+        const z = PAGE_ZONES[zi];
+        const bx = innerX + z.rx * innerW;
+        const by = innerY + z.ry * innerH;
+        const bw = z.rw * innerW;
+        const bh = z.rh * innerH;
 
-        // Interpolate opacity: raw keeps ALL blocks noisy/bright; parser dims boilerplate to 15%
-        const parserOpacity = block.isBoilerplate
-          ? 0.15 + (1 - scanned) * 0.5
-          : 0.7 + scanned * 0.3;
-        const alpha = 0.78 * (1 - parserBlend) + parserOpacity * parserBlend;
-
-        const isActiveCopper =
-          parserBlend > 0.2 && !block.isBoilerplate && scanned > 0.15;
-        const scanPulse =
-          parserBlend > 0.2
-            ? Math.max(0, 1 - Math.abs(scanNorm - blockMidNorm) * 6)
+        const zCenterY = z.ry + z.rh * 0.5;
+        const scannedAmt = staticFrame
+          ? 1
+          : Math.max(0, Math.min(1, (scanNorm - z.ry) / Math.max(0.06, z.rh * 0.8)));
+        const scanFlash =
+          !staticFrame && blend > 0.2
+            ? Math.max(0, 1 - Math.abs(scanNorm - zCenterY) * 8)
             : 0;
 
-        ctx.save();
-        ctx.globalAlpha = Math.max(0.15, Math.min(1, alpha));
+        // Uneven raw pulse wobble
+        const rawPulse = staticFrame
+          ? 0.72 + (zi % 2) * 0.14
+          : 0.52 + 0.34 * Math.sin(tSec * (2.6 + zi * 0.55) + zi * 1.4);
 
-        ctx.fillStyle = isActiveCopper
-          ? `rgba(200, 90, 23, ${(0.14 + scanPulse * 0.22).toFixed(3)})`
-          : "rgba(255, 255, 255, 0.06)";
-        ctx.strokeStyle = isActiveCopper
-          ? `rgba(200, 90, 23, ${(0.55 + scanPulse * 0.4).toFixed(3)})`
-          : "rgba(209, 213, 219, 0.38)";
-        ctx.lineWidth = 1;
-        if (!isActiveCopper && parserBlend < 0.35) {
-          ctx.setLineDash([2, 2]);
+        const parserOpacity = z.isBoilerplate
+          ? 0.15 + (1 - scannedAmt) * 0.58
+          : 0.62 + scannedAmt * 0.38;
+        const zoneAlpha = rawPulse * (1 - blend) + parserOpacity * blend;
+
+        const highlightCopper = blend > 0.25 && !z.isBoilerplate && scannedAmt > 0.2;
+        const isStripped = blend > 0.25 && z.isBoilerplate && scannedAmt > 0.45;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.15, Math.min(1, zoneAlpha));
+
+        // Zone fill & stroke
+        if (highlightCopper) {
+          ctx.fillStyle = `rgba(200, 90, 23, ${(0.12 + scanFlash * 0.2).toFixed(3)})`;
+          ctx.strokeStyle = `rgba(200, 90, 23, ${(0.72 + scanFlash * 0.28).toFixed(3)})`;
+          ctx.lineWidth = 1.2;
+        } else {
+          ctx.fillStyle = "rgba(255, 255, 255, 0.045)";
+          ctx.strokeStyle =
+            blend < 0.4
+              ? "rgba(209, 213, 219, 0.44)"
+              : "rgba(209, 213, 219, 0.32)";
+          ctx.lineWidth = 1;
+          if (blend < 0.45) {
+            ctx.setLineDash([2, 2]);
+          }
         }
         ctx.fillRect(bx, by, bw, bh);
         ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
         ctx.setLineDash([]);
 
-        // Internal architectural skeleton lines
-        const lineColor = isActiveCopper
-          ? "rgba(244, 162, 110, 0.78)"
-          : "rgba(209, 213, 219, 0.48)";
-        ctx.fillStyle = lineColor;
+        // Subtle diagonal hatch across boilerplate zones once stripped
+        if (isStripped) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(bx, by, bw, bh);
+          ctx.clip();
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.38)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let hx = bx - bh; hx < bx + bw + bh; hx += 8) {
+            ctx.moveTo(hx, by + bh);
+            ctx.lineTo(hx + bh, by);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
 
-        if (block.kind === "table") {
-          // 2x3 cell wireframe table
-          ctx.strokeStyle = isActiveCopper
+        // Internal architectural skeleton details per zone
+        const skeletonColor = highlightCopper
+          ? "rgba(244, 162, 110, 0.65)"
+          : "rgba(209, 213, 219, 0.34)";
+        ctx.fillStyle = skeletonColor;
+
+        if (z.kind === "table") {
+          // 3x3 spec table grid inside zone
+          ctx.strokeStyle = highlightCopper
             ? "rgba(200, 90, 23, 0.45)"
-            : "rgba(209, 213, 219, 0.25)";
+            : "rgba(209, 213, 219, 0.2)";
           ctx.lineWidth = 0.8;
           ctx.beginPath();
-          ctx.moveTo(bx + bw * 0.34, by);
+          ctx.moveTo(bx + bw * 0.34, by + 13);
           ctx.lineTo(bx + bw * 0.34, by + bh);
-          ctx.moveTo(bx + bw * 0.67, by);
+          ctx.moveTo(bx + bw * 0.67, by + 13);
           ctx.lineTo(bx + bw * 0.67, by + bh);
-          ctx.moveTo(bx, by + bh * 0.5);
-          ctx.lineTo(bx + bw, by + bh * 0.5);
+          ctx.moveTo(bx, by + 13 + (bh - 13) * 0.5);
+          ctx.lineTo(bx + bw, by + 13 + (bh - 13) * 0.5);
           ctx.stroke();
-        } else if (block.kind === "nav" || block.kind === "cookie") {
-          for (let k = 0; k < 3; k += 1) {
-            ctx.fillRect(bx + 5 + k * (bw * 0.26), by + bh / 2 - 1, bw * 0.16, 2);
+        } else if (z.kind === "hero") {
+          ctx.fillRect(bx + 5, by + 15, bw * 0.52, 3);
+          ctx.fillRect(bx + 5, by + 23, bw - 12, 2);
+          ctx.fillRect(bx + 5, by + 29, bw * 0.84, 2);
+          if (bh > 42) {
+            ctx.fillRect(bx + 5, by + 35, bw * 0.68, 2);
           }
-        } else if (block.kind === "sidebar") {
-          for (let r = 0; r < 4; r += 1) {
-            ctx.fillRect(bx + 4, by + 8 + r * 12, bw - 8, 2);
+        } else if (z.kind === "legal") {
+          ctx.fillRect(bx + 5, by + 14, bw * 0.88, 1.8);
+          if (bh > 24) {
+            ctx.fillRect(bx + 5, by + 20, bw * 0.66, 1.8);
           }
-        } else {
-          // Section / disclaimer lines
-          ctx.fillRect(bx + 5, by + 5, bw * 0.45, 2.2);
-          ctx.fillRect(bx + 5, by + 11, bw - 10, 1.8);
-          if (bh > 22) {
-            ctx.fillRect(bx + 5, by + 17, bw * 0.72, 1.8);
+        } else if (z.kind === "sidebar") {
+          for (let s = 0; s < 5; s += 1) {
+            const ly = by + 16 + s * Math.max(8, (bh - 22) / 5);
+            if (ly < by + bh - 4) {
+              ctx.fillRect(bx + 4, ly, bw - 8, 2);
+            }
           }
         }
 
-        // Tiny micro-tag on desktop widths
-        if (!compact && (block.kind === "cookie" || block.kind === "footer" || block.kind === "nav")) {
-          ctx.font = `500 6.5px ${monoFont}`;
+        // Crisp zone label top-left
+        ctx.font = `600 ${compact ? 6.4 : 7.8}px ${monoFont}`;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = highlightCopper
+          ? "#F4A26E"
+          : "rgba(244, 244, 246, 0.85)";
+        ctx.fillText(compact ? z.shortLabel : z.label, bx + 4, by + 3);
+
+        // Right-aligned STRIPPED tag on desktop once boilerplate dimmed
+        if (!compact && isStripped && z.kind !== "sidebar") {
           ctx.textAlign = "right";
-          ctx.textBaseline = "middle";
-          ctx.fillStyle = isActiveCopper
-            ? "rgba(244, 162, 110, 0.9)"
-            : "rgba(209, 213, 219, 0.65)";
-          ctx.fillText(block.label, bx + bw - 3, by + bh / 2 + 0.5);
+          ctx.fillStyle = "rgba(244, 244, 246, 0.9)";
+          ctx.fillText("STRIPPED", bx + bw - 4, by + 3);
         }
-
         ctx.restore();
+
+        // Crisp separate high-contrast STRIPPED micro-stamp over Sidebar so it stays readable at 15%
+        if (!compact && isStripped && z.kind === "sidebar") {
+          ctx.save();
+          ctx.globalAlpha = 0.72 * blend;
+          ctx.font = `600 6.8px ${monoFont}`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "rgba(209, 213, 219, 0.85)";
+          ctx.fillText("STRIPPED", bx + bw / 2, by + bh / 2);
+          ctx.restore();
+        }
       }
 
-      // Vertical burnt-copper scanner line sweeping across DOM wireframe in Parser mode
-      if (parserBlend > 0.08) {
-        const sx = innerX + scanNorm * innerW;
-        const grad = ctx.createLinearGradient(sx - 20, 0, sx, 0);
+      // Horizontal burnt-copper laser scanline sweeping top-to-bottom (Parser mode)
+      if (blend > 0.08 && !staticFrame) {
+        const ly = innerY + scanNorm * innerH;
+        const grad = ctx.createLinearGradient(0, ly - 24, 0, ly);
         grad.addColorStop(0, "rgba(200, 90, 23, 0)");
-        grad.addColorStop(1, `rgba(200, 90, 23, ${(0.24 * parserBlend).toFixed(3)})`);
+        grad.addColorStop(1, `rgba(200, 90, 23, ${(0.28 * blend).toFixed(3)})`);
         ctx.fillStyle = grad;
-        ctx.fillRect(Math.max(innerX, sx - 20), innerY, Math.min(20, sx - innerX), innerH);
+        ctx.fillRect(innerX, Math.max(innerY, ly - 24), innerW, Math.min(24, ly - innerY));
 
-        ctx.strokeStyle = `rgba(200, 90, 23, ${(0.95 * parserBlend).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(200, 90, 23, ${(0.98 * blend).toFixed(3)})`;
         ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.moveTo(sx, wfY + chromeH);
-        ctx.lineTo(sx, wfY + wfH);
+        ctx.moveTo(docX, ly);
+        ctx.lineTo(docX + docW, ly);
         ctx.stroke();
 
-        // Top registration tick on scanner head
-        ctx.fillStyle = `rgba(244, 162, 110, ${parserBlend.toFixed(3)})`;
-        ctx.fillRect(sx - 2.5, wfY + chromeH - 2, 5, 4);
-      }
-
-      ctx.restore();
-    };
-
-    const drawRawModeOverlay = (
-      tSec: number,
-      alpha: number,
-      wfX: number,
-      wfY: number,
-      wfW: number,
-      wfH: number,
-      compact: boolean,
-      staticFrame: boolean,
-    ) => {
-      if (alpha <= 0.01) return;
-      const rightX = wfX + wfW + (compact ? 12 : 24);
-      const rightW = Math.max(120, width - (compact ? 12 : 20) - rightX);
-      const queueW = Math.min(compact ? 94 : 156, rightW * 0.62);
-      const queueX = width - (compact ? 12 : 20) - queueW;
-      const queueY = wfY + 14;
-      const queueH = wfH - 28;
-      const chaosW = Math.max(40, queueX - rightX - 10);
-
-      ctx.save();
-      // Header status
-      ctx.font = `500 ${compact ? 9 : 10}px ${monoFont}`;
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = `rgba(161, 166, 179, ${(0.9 * alpha).toFixed(3)})`;
-      ctx.fillText(
-        compact ? "RAW SCRAPE · NOISE" : "ENTERPRISE DOM -> NAIVE CHUNKING",
-        wfX,
-        21,
-      );
-
-      // Single congested queue readout pill top-right
-      const pillW = compact ? 92 : 112;
-      const pillH = 22;
-      ctx.fillStyle = `rgba(7, 7, 9, ${(0.9 * alpha).toFixed(3)})`;
-      ctx.strokeStyle = `rgba(255, 255, 255, ${(0.2 * alpha).toFixed(3)})`;
-      ctx.lineWidth = 1;
-      drawRoundedRect(ctx, width - (compact ? 12 : 20) - pillW, 10, pillW, pillH, 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.textAlign = "center";
-      ctx.font = `500 ${compact ? 9.5 : 10}px ${monoFont}`;
-      ctx.fillStyle = `rgba(244, 244, 246, ${alpha.toFixed(3)})`;
-      ctx.fillText("4.0h / page", width - (compact ? 12 : 20) - pillW / 2, 21.5);
-
-      // Noisy dashed lines + irregular overlapping chunks
-      for (let i = 0; i < RAW_CHUNKS.length; i += 1) {
-        const ch = RAW_CHUNKS[i];
-        const block = DOM_BLOCKS[ch.sourceIdx];
-        const sx = wfX + wfW;
-        const sy = wfY + 15 + (block.ry + block.rh * 0.5) * (wfH - 18);
-        const driftX = staticFrame ? 0 : Math.sin(tSec * 1.4 + ch.phase) * 5;
-        const driftY = staticFrame ? 0 : Math.cos(tSec * 1.2 + ch.phase) * 4;
-        const cx = rightX + ch.tx * chaosW + driftX;
-        const cy = wfY + 8 + ch.ty * (wfH - 16) + driftY;
-        const qy = queueY + 22 + ((i + 0.5) / RAW_CHUNKS.length) * (queueH - 36);
-
-        ctx.save();
-        ctx.setLineDash([3, 4]);
-        ctx.strokeStyle = `rgba(161, 166, 179, ${(0.28 * alpha).toFixed(3)})`;
-        ctx.lineWidth = 1;
+        // Precision laser registration caps left/right
+        ctx.fillStyle = `rgba(244, 162, 110, ${blend.toFixed(3)})`;
+        ctx.fillRect(docX - 1, ly - 2, 4, 4);
+        ctx.fillRect(docX + docW - 3, ly - 2, 4, 4);
+      } else if (blend > 0.5 && staticFrame) {
+        // Static crisp completed scanline at base of document under prefers-reduced-motion
+        const ly = innerY + innerH - 1;
+        ctx.strokeStyle = "rgba(200, 90, 23, 0.85)";
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.moveTo(sx, sy);
-        ctx.lineTo(cx, cy);
-        ctx.lineTo(queueX, qy);
+        ctx.moveTo(docX, ly);
+        ctx.lineTo(docX + docW, ly);
         ctx.stroke();
-        ctx.restore();
-
-        // Irregular overlapping gray chunk
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(ch.rot);
-        ctx.fillStyle = `rgba(107, 114, 128, ${(0.34 * alpha).toFixed(3)})`;
-        ctx.strokeStyle = `rgba(209, 213, 219, ${(0.52 * alpha).toFixed(3)})`;
-        ctx.lineWidth = 1;
-        ctx.setLineDash(block.isBoilerplate ? [2, 2] : []);
-        const cw = compact ? ch.w * 0.65 : ch.w;
-        const chH = compact ? ch.h * 0.85 : ch.h;
-        ctx.fillRect(-cw / 2, -chH / 2, cw, chH);
-        ctx.strokeRect(-cw / 2, -chH / 2, cw, chH);
-        ctx.restore();
       }
 
-      // Single congested review queue box
-      ctx.fillStyle = `rgba(17, 18, 22, ${(0.95 * alpha).toFixed(3)})`;
-      ctx.strokeStyle = `rgba(209, 213, 219, ${(0.32 * alpha).toFixed(3)})`;
-      ctx.lineWidth = 1;
-      drawRoundedRect(ctx, queueX, queueY, queueW, queueH, 2);
-      ctx.fill();
-      ctx.stroke();
+      // ================================================================
+      // RIGHT 48%: STACKED LIVE OUTPUT TRAYS
+      // ================================================================
+      const rightPadL = compact ? 8 : 16;
+      const rightPadR = compact ? 8 : 16;
+      const trayX = splitX + rightPadL;
+      const trayW = Math.max(110, width - splitX - rightPadL - rightPadR);
+      const trayGap = compact ? 8 : 10;
+      const totalRightH = docH;
+      const topTrayY = docY;
+      const topTrayH = Math.round((totalRightH - trayGap) * 0.55);
+      const botTrayY = topTrayY + topTrayH + trayGap;
+      const botTrayH = totalRightH - topTrayH - trayGap;
+      const trayHdrH = compact ? 20 : 22;
 
-      ctx.textAlign = "center";
-      ctx.textBaseline = "top";
-      ctx.font = `500 ${compact ? 8 : 9.2}px ${monoFont}`;
-      ctx.fillStyle = `rgba(244, 244, 246, ${alpha.toFixed(3)})`;
-      ctx.fillText(compact ? "REVIEW QUEUE" : "SINGLE REVIEW QUEUE", queueX + queueW / 2, queueY + 9);
-
-      // Congested stacked ticket bars inside queue
-      const stackTop = queueY + 26;
-      const stackCount = 7;
-      for (let s = 0; s < stackCount; s += 1) {
-        const sy = stackTop + s * ((queueH - 54) / stackCount);
-        const shift = (s % 2 === 0 ? -1 : 1) * (compact ? 2 : 4);
-        ctx.fillStyle = `rgba(156, 163, 175, ${((0.28 + (s % 3) * 0.14) * alpha).toFixed(3)})`;
-        ctx.strokeStyle = `rgba(209, 213, 219, ${(0.3 * alpha).toFixed(3)})`;
-        ctx.lineWidth = 0.8;
-        ctx.fillRect(queueX + 10 + shift, sy, queueW - 20, 7);
-        ctx.strokeRect(queueX + 10 + shift, sy, queueW - 20, 7);
-      }
-
-      ctx.textBaseline = "bottom";
-      ctx.font = `600 ${compact ? 8.5 : 10}px ${monoFont}`;
-      ctx.fillStyle = `rgba(209, 213, 219, ${alpha.toFixed(3)})`;
-      ctx.fillText("4.0h / page", queueX + queueW / 2, queueY + queueH - 8);
-      ctx.restore();
-    };
-
-    const drawParserModeOverlay = (
-      tSec: number,
-      alpha: number,
-      wfX: number,
-      wfY: number,
-      wfW: number,
-      wfH: number,
-      compact: boolean,
-      staticFrame: boolean,
-    ) => {
-      if (alpha <= 0.01) return;
-      const padR = compact ? 10 : 20;
-      const railStart = wfX + wfW + (compact ? 14 : 28);
-      const railEnd = width - padR;
-      const railSpan = Math.max(150, railEnd - railStart);
-      const topRailY = Math.round(wfY + wfH * 0.3);
-      const botRailY = Math.round(wfY + wfH * 0.72);
-
-      // Node widths sized carefully for 390px, 1024px, and 1440px
-      const leftBoxW = compact ? 74 : Math.min(138, railSpan * 0.33);
-      const rightBoxW = compact ? 84 : Math.min(184, railSpan * 0.43);
-      const boxH = compact ? 38 : 44;
-      const leftBoxX = railStart + (compact ? 12 : 28);
-      const rightBoxX = railEnd - rightBoxW;
-
-      ctx.save();
-      // Header status
-      ctx.font = `500 ${compact ? 9 : 10}px ${monoFont}`;
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = `rgba(244, 162, 110, ${(0.92 * alpha).toFixed(3)})`;
-      ctx.fillText(
-        compact ? "CUSTOM DOM PARSER" : "CUSTOM PARSER -> DUAL VERIFIED RAILS",
-        wfX,
-        21,
-      );
-
-      // Throughput readout pill top-right
-      const pillW = compact ? 92 : 112;
-      const pillH = 22;
-      ctx.fillStyle = `rgba(7, 7, 9, ${(0.9 * alpha).toFixed(3)})`;
-      ctx.strokeStyle = `rgba(200, 90, 23, ${(0.55 * alpha).toFixed(3)})`;
-      ctx.lineWidth = 1;
-      drawRoundedRect(ctx, width - padR - pillW, 10, pillW, pillH, 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.textAlign = "center";
-      ctx.font = `500 ${compact ? 9.5 : 10}px ${monoFont}`;
-      ctx.fillStyle = `rgba(244, 162, 110, ${alpha.toFixed(3)})`;
-      ctx.fillText("2.5h / page", width - padR - pillW / 2, 21.5);
-
-      // Clean copper extraction connectors from wireframe midpoint to both parallel rails
-      const wfOutX = wfX + wfW;
-      const wfMidY = wfY + wfH * 0.5;
-      const forkCtrl = (wfOutX + leftBoxX) / 2;
-
-      ctx.strokeStyle = `rgba(200, 90, 23, ${(0.78 * alpha).toFixed(3)})`;
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(wfOutX, wfMidY);
-      ctx.bezierCurveTo(forkCtrl, wfMidY, forkCtrl, topRailY, leftBoxX, topRailY);
-      ctx.moveTo(wfOutX, wfMidY);
-      ctx.bezierCurveTo(forkCtrl, wfMidY, forkCtrl, botRailY, leftBoxX, botRailY);
-      ctx.moveTo(leftBoxX + leftBoxW, topRailY);
-      ctx.lineTo(rightBoxX, topRailY);
-      ctx.moveTo(leftBoxX + leftBoxW, botRailY);
-      ctx.lineTo(rightBoxX, botRailY);
-      ctx.stroke();
-
-      // Uniform aligned rectangular chunks traveling smoothly along both rails
-      for (let i = 0; i < 4; i += 1) {
-        const isTop = i % 2 === 0;
-        const ry = isTop ? topRailY : botRailY;
-        const baseOff = Math.floor(i / 2) * 0.5 + (isTop ? 0 : 0.25);
-        const p = staticFrame ? (isTop ? 0.5 : 0.52) : (tSec * 0.36 + baseOff) % 1;
-
-        const segStart = wfOutX + 2;
-        const segEnd = rightBoxX - 2;
-        const cx = segStart + p * (segEnd - segStart);
-
-        // Gently curve Y onto the rail over the initial fork span
-        const forkFrac = Math.max(0, Math.min(1, (cx - wfOutX) / Math.max(1, leftBoxX - wfOutX)));
-        const cy =
-          cx < leftBoxX
-            ? wfMidY + (ry - wfMidY) * (forkFrac * forkFrac * (3 - 2 * forkFrac))
-            : ry;
-
-        const insideBox = cx > leftBoxX - 4 && cx < leftBoxX + leftBoxW + 4;
-        if (!insideBox) {
-          ctx.fillStyle = `rgba(244, 162, 110, ${(0.95 * alpha).toFixed(3)})`;
-          ctx.strokeStyle = `rgba(200, 90, 23, ${alpha.toFixed(3)})`;
-          ctx.lineWidth = 1;
-          ctx.fillRect(cx - 5.5, cy - 3.5, 11, 7);
-          ctx.strokeRect(cx - 5.5, cy - 3.5, 11, 7);
-        }
-      }
-
-      const drawStage = (
-        x: number,
+      const drawTrayFrame = (
         y: number,
-        w: number,
+        h: number,
         title: string,
-        sub: string,
-        accentSub: boolean,
+        badge: string,
+        accent: boolean,
       ) => {
-        ctx.fillStyle = `rgba(17, 18, 22, ${(0.96 * alpha).toFixed(3)})`;
-        ctx.strokeStyle = accentSub
-          ? `rgba(200, 90, 23, ${(0.72 * alpha).toFixed(3)})`
-          : `rgba(255, 255, 255, ${(0.24 * alpha).toFixed(3)})`;
-        ctx.lineWidth = accentSub ? 1.2 : 1;
-        drawRoundedRect(ctx, x, y - boxH / 2, w, boxH, 2);
+        ctx.fillStyle = "#0B0C10";
+        ctx.strokeStyle = accent
+          ? "rgba(200, 90, 23, 0.42)"
+          : "rgba(255, 255, 255, 0.16)";
+        ctx.lineWidth = 1;
+        drawRoundedRect(ctx, trayX, y, trayW, h, 2);
         ctx.fill();
         ctx.stroke();
 
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = `rgba(244, 244, 246, ${alpha.toFixed(3)})`;
-        ctx.font = `600 ${compact ? 8.5 : 10}px ${monoFont}`;
-        ctx.fillText(title, x + w / 2, y - 6.5);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.03)";
+        ctx.fillRect(trayX + 1, y + 1, trayW - 2, trayHdrH - 1);
 
-        ctx.fillStyle = accentSub
-          ? `rgba(244, 162, 110, ${alpha.toFixed(3)})`
-          : `rgba(161, 166, 179, ${(0.92 * alpha).toFixed(3)})`;
-        ctx.font = `400 ${compact ? 7.8 : 9}px ${monoFont}`;
-        ctx.fillText(sub, x + w / 2, y + 7.5);
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.09)";
+        ctx.beginPath();
+        ctx.moveTo(trayX, y + trayHdrH + 0.5);
+        ctx.lineTo(trayX + trayW, y + trayHdrH + 0.5);
+        ctx.stroke();
+
+        ctx.font = `600 ${compact ? 7 : 8.8}px ${monoFont}`;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "rgba(244, 244, 246, 0.92)";
+        ctx.fillText(title, trayX + (compact ? 5 : 9), y + trayHdrH / 2 + 0.5);
+
+        ctx.font = `600 ${compact ? 6.5 : 8}px ${monoFont}`;
+        ctx.textAlign = "right";
+        ctx.fillStyle = accent ? "#F4A26E" : "rgba(161, 166, 179, 0.85)";
+        ctx.fillText(badge, trayX + trayW - (compact ? 5 : 9), y + trayHdrH / 2 + 0.5);
       };
 
-      // Top rail: Vector KB -> RAG Agent (-15% search)
-      drawStage(
-        leftBoxX,
-        topRailY,
-        leftBoxW,
-        "Vector KB",
-        compact ? "Clean index" : "Structured chunks",
-        false,
-      );
-      drawStage(
-        rightBoxX,
-        topRailY,
-        rightBoxW,
-        "RAG Agent",
-        compact ? "-15% search" : "(-15% search time)",
-        true,
+      // Top Tray: Indexed Vector Chunks
+      drawTrayFrame(
+        topTrayY,
+        topTrayH,
+        compact ? "Vector Chunks" : "Indexed Vector Chunks",
+        blend > 0.45
+          ? compact
+            ? "-15%"
+            : "-15% SEARCH TIME"
+          : compact
+            ? "NOISY"
+            : "NOISY INDEX",
+        blend > 0.45,
       );
 
-      // Bottom rail: Compliance Diff -> Approver Sign-off (2.5h/page)
-      drawStage(
-        leftBoxX,
-        botRailY,
-        leftBoxW,
-        compact ? "Diff Gate" : "Compliance Diff",
-        compact ? "Disclaimers" : "Legal & claims",
-        false,
-      );
-      drawStage(
-        rightBoxX,
-        botRailY,
-        rightBoxW,
-        compact ? "Sign-off" : "Approver Sign-off",
-        compact ? "2.5h/page" : "(2.5h / page)",
-        true,
+      // Bottom Tray: Compliance Review Queue
+      drawTrayFrame(
+        botTrayY,
+        botTrayH,
+        compact ? "Compliance" : "Compliance Review Queue",
+        blend > 0.45 ? "2.5h / PAGE" : "4.0h / PAGE",
+        blend > 0.45,
       );
 
-      ctx.restore();
-    };
+      // --- Populate Top Tray (Vector Chunks) ---
+      const vtInnerX = trayX + (compact ? 5 : 9);
+      const vtInnerY = topTrayY + trayHdrH + 7;
+      const vtInnerW = trayW - (compact ? 10 : 18);
+      const vtInnerH = topTrayH - trayHdrH - 13;
 
-    const draw = (tSec: number, staticFrame: boolean) => {
-      ctx.clearRect(0, 0, width, height);
-      drawInstrumentGrid(ctx, width, height);
+      if (blend < 0.96) {
+        // Raw noisy uneven chunks including NAV / COOKIE / SIDEBAR
+        const alpha = 1 - blend;
+        const rowH = Math.max(8, (vtInnerH - 14) / RAW_NOISE_CHUNKS.length);
+        ctx.save();
+        for (let i = 0; i < RAW_NOISE_CHUNKS.length; i += 1) {
+          const ch = RAW_NOISE_CHUNKS[i];
+          const cy = vtInnerY + i * (rowH + 2.5);
+          const jitter = staticFrame
+            ? 0
+            : Math.sin(tSec * 2.2 + i * 1.3) * (compact ? 1.5 : 3);
+          const cw = Math.max(40, vtInnerW * ch.widthFrac);
+          const cx = Math.max(vtInnerX, Math.min(vtInnerX + vtInnerW - cw, vtInnerX + ch.offsetX * 0.6 + jitter));
 
-      const compact = width < 560;
-      const wfX = compact ? 10 : 20;
-      const wfY = 40;
-      const wfH = height - 56;
-      const wfW = compact
-        ? Math.min(108, Math.max(88, Math.floor(width * 0.28)))
-        : Math.min(200, Math.max(150, Math.floor(width * 0.26)));
+          ctx.fillStyle = ch.noisy
+            ? `rgba(107, 114, 128, ${(0.28 * alpha).toFixed(3)})`
+            : `rgba(156, 163, 175, ${(0.34 * alpha).toFixed(3)})`;
+          ctx.strokeStyle = ch.noisy
+            ? `rgba(209, 213, 219, ${(0.42 * alpha).toFixed(3)})`
+            : `rgba(229, 231, 235, ${(0.3 * alpha).toFixed(3)})`;
+          ctx.lineWidth = 0.8;
+          ctx.setLineDash(ch.noisy ? [2, 2] : []);
+          ctx.fillRect(cx, cy, cw, rowH);
+          ctx.strokeRect(cx + 0.5, cy + 0.5, cw - 1, rowH - 1);
+          ctx.setLineDash([]);
 
-      const scanNorm = staticFrame ? 0.62 : (tSec * 0.34) % 1;
+          if (!compact && rowH >= 10) {
+            ctx.font = `400 7.5px ${monoFont}`;
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = `rgba(229, 231, 235, ${(0.78 * alpha).toFixed(3)})`;
+            ctx.fillText(ch.label, cx + 5, cy + rowH / 2 + 0.5);
+          }
+        }
+        ctx.restore();
+      }
 
-      drawRawModeOverlay(tSec, 1 - blend, wfX, wfY, wfW, wfH, compact, staticFrame);
-      drawParserModeOverlay(tSec, blend, wfX, wfY, wfW, wfH, compact, staticFrame);
-      drawWireframe(wfX, wfY, wfW, wfH, scanNorm, blend, compact);
+      if (blend > 0.04) {
+        // Uniform aligned clean chunk blocks spawned as horizontal laser sweeps zones
+        const cols = 2;
+        const colGap = compact ? 5 : 8;
+        const rowGap = compact ? 5 : 7;
+        const rows = 3;
+        const cellW = (vtInnerW - colGap) / cols;
+        const cellH = Math.max(12, (vtInnerH - rowGap * (rows - 1)) / rows);
+
+        ctx.save();
+        for (let i = 0; i < CLEAN_CHUNKS.length; i += 1) {
+          const item = CLEAN_CHUNKS[i];
+          const col = i % cols;
+          const row = Math.floor(i / cols);
+          const cx = vtInnerX + col * (cellW + colGap);
+          const cy = vtInnerY + row * (cellH + rowGap);
+          const appear = staticFrame
+            ? 1
+            : Math.max(0, Math.min(1, (scanNorm - item.triggerY + 0.14) / 0.14));
+
+          // Empty slot outline before laser reaches zone
+          ctx.strokeStyle = `rgba(255, 255, 255, ${(0.08 * blend).toFixed(3)})`;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(cx + 0.5, cy + 0.5, cellW - 1, cellH - 1);
+
+          if (appear > 0.02) {
+            const a = blend * appear;
+            ctx.fillStyle = `rgba(200, 90, 23, ${(0.14 * a).toFixed(3)})`;
+            ctx.strokeStyle = `rgba(200, 90, 23, ${(0.75 * a).toFixed(3)})`;
+            ctx.lineWidth = 1;
+            ctx.fillRect(cx, cy, cellW, cellH);
+            ctx.strokeRect(cx + 0.5, cy + 0.5, cellW - 1, cellH - 1);
+
+            // Solid left registration bar
+            ctx.fillStyle = `rgba(244, 162, 110, ${a.toFixed(3)})`;
+            ctx.fillRect(cx, cy, 3, cellH);
+
+            ctx.font = `500 ${compact ? 6.6 : 8}px ${monoFont}`;
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = `rgba(244, 244, 246, ${(0.95 * a).toFixed(3)})`;
+            ctx.fillText(
+              compact ? item.short : item.label,
+              cx + (compact ? 6 : 8),
+              cy + cellH / 2 + 0.5,
+            );
+          }
+        }
+        ctx.restore();
+      }
+
+      // --- Populate Bottom Tray (Compliance Review Queue) ---
+      const ctInnerX = trayX + (compact ? 6 : 10);
+      const ctInnerY = botTrayY + trayHdrH + (compact ? 7 : 9);
+      const ctInnerW = trayW - (compact ? 12 : 20);
+      const ctInnerH = botTrayH - trayHdrH - (compact ? 12 : 16);
+
+      if (blend < 0.96) {
+        // Raw Scrape & Manual: slow crawling progress bar + unverified flags
+        const alpha = 1 - blend;
+        const slowProgress = staticFrame
+          ? 0.62
+          : ((tSec * 0.08) % 0.85) + 0.1;
+
+        ctx.save();
+        ctx.font = `500 ${compact ? 6.6 : 8}px ${monoFont}`;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = `rgba(209, 213, 219, ${(0.82 * alpha).toFixed(3)})`;
+        ctx.fillText(
+          compact ? "! Nav/cookie noise mixed" : "! Unverified nav & cookie noise",
+          ctInnerX,
+          ctInnerY,
+        );
+        ctx.fillText(
+          compact ? "! Manual check · 4.0h" : "! Manual disclaimer diff · 4.0h",
+          ctInnerX,
+          ctInnerY + (compact ? 12 : 14),
+        );
+
+        // Slow gray progress bar track
+        const pBarY = ctInnerY + ctInnerH - (compact ? 10 : 12);
+        ctx.fillStyle = `rgba(255, 255, 255, ${(0.08 * alpha).toFixed(3)})`;
+        ctx.fillRect(ctInnerX, pBarY, ctInnerW, 7);
+        ctx.fillStyle = `rgba(156, 163, 175, ${(0.68 * alpha).toFixed(3)})`;
+        ctx.fillRect(ctInnerX, pBarY, ctInnerW * slowProgress, 7);
+        ctx.strokeStyle = `rgba(209, 213, 219, ${(0.35 * alpha).toFixed(3)})`;
+        ctx.strokeRect(ctInnerX + 0.5, pBarY + 0.5, ctInnerW - 1, 6);
+        ctx.restore();
+      }
+
+      if (blend > 0.04) {
+        // Custom Parser & Gate: 3 crisp verification lines ticking off cleanly
+        const lineStep = ctInnerH / COMPLIANCE_CHECKS.length;
+        ctx.save();
+        for (let i = 0; i < COMPLIANCE_CHECKS.length; i += 1) {
+          const chk = COMPLIANCE_CHECKS[i];
+          const ly = ctInnerY + i * lineStep + lineStep * 0.5;
+          const ticked = staticFrame
+            ? true
+            : scanNorm >= chk.triggerY - 0.06;
+          const boxSize = compact ? 8 : 10;
+
+          // Checkbox square
+          ctx.fillStyle = ticked
+            ? `rgba(200, 90, 23, ${blend.toFixed(3)})`
+            : "rgba(255, 255, 255, 0.04)";
+          ctx.strokeStyle = ticked
+            ? `rgba(244, 162, 110, ${blend.toFixed(3)})`
+            : `rgba(255, 255, 255, ${(0.24 * blend).toFixed(3)})`;
+          ctx.lineWidth = 1;
+          ctx.fillRect(ctInnerX, ly - boxSize / 2, boxSize, boxSize);
+          ctx.strokeRect(ctInnerX + 0.5, ly - boxSize / 2 + 0.5, boxSize - 1, boxSize - 1);
+
+          if (ticked) {
+            // Crisp vector checkmark
+            ctx.strokeStyle = `rgba(244, 244, 246, ${blend.toFixed(3)})`;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(ctInnerX + 2, ly);
+            ctx.lineTo(ctInnerX + boxSize * 0.44, ly + boxSize * 0.25);
+            ctx.lineTo(ctInnerX + boxSize - 1.8, ly - boxSize * 0.22);
+            ctx.stroke();
+          }
+
+          ctx.font = `${ticked ? 600 : 400} ${compact ? 6.8 : 8.5}px ${monoFont}`;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = ticked
+            ? i === COMPLIANCE_CHECKS.length - 1
+              ? `rgba(244, 162, 110, ${blend.toFixed(3)})`
+              : `rgba(244, 244, 246, ${blend.toFixed(3)})`
+            : `rgba(161, 166, 179, ${(0.65 * blend).toFixed(3)})`;
+          ctx.fillText(
+            compact ? chk.short : chk.label,
+            ctInnerX + boxSize + (compact ? 5 : 8),
+            ly + 0.5,
+          );
+        }
+        ctx.restore();
+      }
     };
 
     redrawStaticRef.current = (nextMode: RagVizMode) => {
@@ -665,7 +726,10 @@ export function WebRagVisualizer({
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      draw((performance.now() - startTime) / 1000, Boolean(prefersReducedMotion));
+      draw(
+        (performance.now() - startTime) / 1000,
+        Boolean(prefersReducedMotion),
+      );
     };
 
     const step = (now: number) => {
@@ -676,7 +740,7 @@ export function WebRagVisualizer({
       lastTime = now;
       const tSec = (now - startTime) / 1000;
       const targetBlend = modeRef.current === "parser" ? 1 : 0;
-      const lerp = prefersReducedMotion ? 1 : 1 - Math.exp(-5.4 * dt);
+      const lerp = prefersReducedMotion ? 1 : 1 - Math.exp(-5.0 * dt);
       blend += (targetBlend - blend) * lerp;
 
       draw(tSec, false);
@@ -734,27 +798,27 @@ export function WebRagVisualizer({
   const isParser = mode === "parser";
 
   return (
-    <div className="mt-7 overflow-hidden border border-[#E2E4E9] bg-[#0A0B0E]">
+    <div className="mt-7 overflow-hidden border border-[#E2E4E9] bg-[#070709]">
       {/* Control Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#0E0F13] px-4 py-3 sm:px-5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <p className="font-sans text-[13.5px] font-medium text-[#F4F4F6]">
-            Parsing & compliance pipeline
+            DOM X-ray & compliance inspector
           </p>
           <span
             className="font-mono text-[12px] text-[#D1D5DB] tabular-nums"
             aria-live="polite"
           >
             {isParser
-              ? "Boilerplate stripped · 2.5h/page"
-              : "Mixed noise · single 4h queue"}
+              ? "Boilerplate stripped · 2.5h / page"
+              : "Unfiltered scrape · 4.0h / page"}
           </span>
         </div>
 
         {/* Clean 2-state segmented toggle */}
         <div
           role="group"
-          aria-label="Toggle parsing and approval visualization mode"
+          aria-label="Toggle DOM inspection mode"
           className="flex w-full flex-col border border-white/15 bg-[#070709] p-0.5 sm:inline-flex sm:w-auto sm:flex-row"
         >
           {(
@@ -776,7 +840,7 @@ export function WebRagVisualizer({
               >
                 {active ? (
                   <motion.span
-                    layoutId={`${baseId}-rag-toggle`}
+                    layoutId={`${baseId}-rag-xray-toggle`}
                     transition={{
                       type: "tween",
                       duration: prefersReducedMotion ? 0 : 0.24,
@@ -800,14 +864,14 @@ export function WebRagVisualizer({
       </div>
 
       {/* 2D Canvas Stage */}
-      <div className="relative h-[220px] w-full sm:h-[250px]">
+      <div className="relative h-[268px] w-full sm:h-[296px]">
         <canvas
           ref={canvasRef}
           role="img"
           aria-label={
             isParser
-              ? "Custom HTML parser scanning an enterprise webpage wireframe, dimming navigation, sidebar, and cookie boilerplate to 15 percent opacity while routing clean content and disclaimers to Vector KB and RAG Agent (-15% search) and Compliance Diff to Approver Sign-off (2.5 hours per page)."
-              : "Raw scrape view breaking navigation, cookie banner, sidebar, content, tables, and footer into overlapping gray chunks entering a single congested manual review queue at 4.0 hours per page."
+              ? "Split-pane vertical DOM X-ray scanner sweeping top-to-bottom across an enterprise marketing page blueprint. Boilerplate zones (TOP NAV, COOKIE BANNER, SIDEBAR WIDGET) dim to 15 percent opacity with diagonal hatch marked STRIPPED while HERO & BODY COPY, PRICING / SPEC TABLE, and LEGAL DISCLAIMER populate clean aligned chunks in the Indexed Vector Chunks tray (-15% search time) and check off verification items in the Compliance Review Queue (2.5h per page)."
+              : "Split-pane DOM view showing raw unfiltered scraping where noisy gray blocks including TOP NAV and COOKIE BANNER spill into Indexed Vector Chunks while Compliance Review Queue crawls slowly with unverified flags at 4.0h per page."
           }
           className="block h-full w-full font-mono"
         />
@@ -824,8 +888,8 @@ export function WebRagVisualizer({
           />
           <span>
             {isParser
-              ? "Parsed content & legal disclaimers"
-              : "Mixed content + DOM noise"}
+              ? "Indexed content & disclaimer chunk"
+              : "Mixed content + boilerplate noise"}
           </span>
         </span>
         <span className="inline-flex items-center gap-1.5">
@@ -833,14 +897,12 @@ export function WebRagVisualizer({
             aria-hidden="true"
             className={`inline-block h-2 w-2 border ${
               isParser
-                ? "border-white/20 bg-white/10"
-                : "border-dashed border-[#D1D5DB]/70 bg-transparent"
+                ? "border-white/25 bg-white/10"
+                : "border-dashed border-[#D1D5DB]/70"
             }`}
           />
           <span>
-            {isParser
-              ? "Stripped boilerplate (15%)"
-              : "Manual review bottleneck"}
+            {isParser ? "Stripped boilerplate (15%)" : "Unverified manual flag"}
           </span>
         </span>
       </div>

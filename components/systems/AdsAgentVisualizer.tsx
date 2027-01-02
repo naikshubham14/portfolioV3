@@ -6,54 +6,63 @@ import { MACHINED_EASE } from "@/lib/motion";
 
 type AdsVizMode = "manual" | "agent";
 
-interface SwimlaneSpec {
+interface GanttTrack {
   label: string;
   shortLabel: string;
-  start: number;
-  end: number;
-  stallAt?: number;
-  stallTag?: string;
+  // Span in minutes on the calibrated 0..120m ruler
+  manualStart: number;
+  manualEnd: number;
+  agentStart: number;
+  agentEnd: number;
+  isPolicyGate?: boolean;
+  isLaunch?: boolean;
 }
 
-const SWIMLANES: readonly SwimlaneSpec[] = [
-  { label: "Intake", shortLabel: "Intake", start: 0.0, end: 0.14 },
+const MAX_MINUTES = 120;
+
+const GANTT_TRACKS: readonly GanttTrack[] = [
   {
-    label: "Competitor Lookup",
-    shortLabel: "Competitors",
-    start: 0.21,
-    end: 0.42,
+    label: "Onboarding",
+    shortLabel: "Onboarding",
+    manualStart: 0,
+    manualEnd: 18,
+    agentStart: 0,
+    agentEnd: 4,
+  },
+  {
+    label: "Competitor Scan",
+    shortLabel: "Competitor Scan",
+    manualStart: 26,
+    manualEnd: 52,
+    agentStart: 2.5,
+    agentEnd: 9.2,
   },
   {
     label: "Copy & Bids",
     shortLabel: "Copy & Bids",
-    start: 0.49,
-    end: 0.68,
-    stallAt: 0.61,
-    stallTag: "REWORK",
+    manualStart: 61,
+    manualEnd: 88,
+    agentStart: 3.5,
+    agentEnd: 11.2,
   },
   {
-    label: "Policy Check",
-    shortLabel: "Policy",
-    start: 0.74,
-    end: 0.87,
-    stallAt: 0.82,
-    stallTag: "WAIT",
+    label: "Policy Gate",
+    shortLabel: "Policy Gate",
+    manualStart: 95,
+    manualEnd: 108,
+    agentStart: 8,
+    agentEnd: 12.8,
+    isPolicyGate: true,
   },
-  { label: "Manual Upload", shortLabel: "Upload", start: 0.91, end: 1.0 },
-];
-
-interface AdPacket {
-  offset: number;
-  lane: 0 | 1; // 0 = top (Competitor Research -> Google Ads), 1 = bottom (Ad/Budget -> Meta Ads)
-  blocked: boolean;
-}
-
-const AD_PACKETS: readonly AdPacket[] = [
-  { offset: 0.0, lane: 0, blocked: false },
-  { offset: 0.22, lane: 1, blocked: false },
-  { offset: 0.44, lane: 0, blocked: true },
-  { offset: 0.62, lane: 0, blocked: false },
-  { offset: 0.8, lane: 1, blocked: false },
+  {
+    label: "Google / Meta Launch",
+    shortLabel: "Google / Meta",
+    manualStart: 112,
+    manualEnd: 120,
+    agentStart: 11.4,
+    agentEnd: 15,
+    isLaunch: true,
+  },
 ];
 
 function drawRoundedRect(
@@ -78,103 +87,14 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
-function drawInstrumentGrid(
-  ctx: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-) {
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let gx = 48; gx < width; gx += 48) {
-    ctx.moveTo(gx + 0.5, 0);
-    ctx.lineTo(gx + 0.5, height);
-  }
-  for (let gy = 48; gy < height; gy += 48) {
-    ctx.moveTo(0, gy + 0.5);
-    ctx.lineTo(width, gy + 0.5);
-  }
-  ctx.stroke();
-}
-
-function drawCubicPoint(
-  p0x: number,
-  p0y: number,
-  p1x: number,
-  p1y: number,
-  p2x: number,
-  p2y: number,
-  p3x: number,
-  p3y: number,
-  t: number,
-): [number, number] {
-  const inv = 1 - t;
-  const x =
-    inv * inv * inv * p0x +
-    3 * inv * inv * t * p1x +
-    3 * inv * t * t * p2x +
-    t * t * t * p3x;
-  const y =
-    inv * inv * inv * p0y +
-    3 * inv * inv * t * p1y +
-    3 * inv * t * t * p2y +
-    t * t * t * p3y;
-  return [x, y];
-}
-
-function drawNodeBox(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  title: string,
-  subtitle: string | null,
-  monoFont: string,
-  activeAlpha: number,
-  highlighted: number,
-  compact: boolean,
-) {
-  ctx.save();
-  ctx.fillStyle = `rgba(17, 18, 22, ${(0.95 * activeAlpha).toFixed(3)})`;
-  drawRoundedRect(ctx, x, y, w, h, 2);
-  ctx.fill();
-
-  const borderAlpha = 0.18 + highlighted * 0.65;
-  ctx.strokeStyle =
-    highlighted > 0.08
-      ? `rgba(200, 90, 23, ${(borderAlpha * activeAlpha).toFixed(3)})`
-      : `rgba(255, 255, 255, ${(0.22 * activeAlpha).toFixed(3)})`;
-  ctx.lineWidth = highlighted > 0.15 ? 1.25 : 1;
-  ctx.stroke();
-
-  if (highlighted > 0.08) {
-    ctx.fillStyle = `rgba(200, 90, 23, ${(0.1 * highlighted * activeAlpha).toFixed(3)})`;
-    ctx.fill();
-  }
-
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = `rgba(244, 244, 246, ${activeAlpha.toFixed(3)})`;
-  ctx.font = `500 ${compact ? 9.5 : 10.5}px ${monoFont}`;
-  ctx.fillText(title, x + w / 2, subtitle ? y + h / 2 - (compact ? 5.5 : 6.5) : y + h / 2);
-
-  if (subtitle) {
-    ctx.fillStyle = `rgba(161, 166, 179, ${(0.92 * activeAlpha).toFixed(3)})`;
-    ctx.font = `400 ${compact ? 8 : 9}px ${monoFont}`;
-    ctx.fillText(subtitle, x + w / 2, y + h / 2 + (compact ? 6 : 7));
-  }
-  ctx.restore();
-}
-
 interface AdsAgentVisualizerProps {
   isActiveTab?: boolean;
 }
 
 /**
- * Interactive HTML5 2D Canvas strip comparing Toast's legacy ~2h manual ad setup
- * (5 staggered sequential swimlanes with idle gaps & rework) against the ~15m
- * autonomous parallel agent with a Policy & Hallucination Gate deflecting bad ads.
+ * Calibrated Gantt time-ruler comparing Toast's sequential 0m-120m manual ad setup
+ * against physical bar compression into the 0m-15m autonomous execution zone,
+ * visually exposing the freed 105m (-87.5% setup time).
  */
 export function AdsAgentVisualizer({
   isActiveTab = true,
@@ -214,549 +134,471 @@ export function AdsAgentVisualizer({
     const startTime = performance.now();
     let lastTime = startTime;
     let blend = modeRef.current === "agent" ? 1 : 0; // 0 = manual, 1 = agent
-    let modeEnteredAt = startTime;
-    let prevMode: AdsVizMode = modeRef.current;
 
-    const drawTimerPill = (
-      elapsedMin: number,
-      targetLabel: string,
-      isAgent: boolean,
-      alpha: number,
-    ) => {
-      const compact = width < 520;
-      const padX = compact ? 10 : 14;
-      const pillW = compact ? 112 : 128;
-      const pillH = 22;
-      const px = width - padX - pillW;
-      const py = 10;
+    const draw = (tSec: number, staticFrame: boolean) => {
+      ctx.clearRect(0, 0, width, height);
 
-      ctx.save();
-      ctx.fillStyle = `rgba(7, 7, 9, ${(0.9 * alpha).toFixed(3)})`;
-      ctx.strokeStyle = isAgent
-        ? `rgba(200, 90, 23, ${(0.55 * alpha).toFixed(3)})`
-        : `rgba(255, 255, 255, ${(0.18 * alpha).toFixed(3)})`;
+      // Subtle 48px instrument grid on dark #070709 canvas
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.032)";
       ctx.lineWidth = 1;
-      drawRoundedRect(ctx, px, py, pillW, pillH, 2);
-      ctx.fill();
+      ctx.beginPath();
+      for (let gx = 48; gx < width; gx += 48) {
+        ctx.moveTo(gx + 0.5, 0);
+        ctx.lineTo(gx + 0.5, height);
+      }
+      for (let gy = 48; gy < height; gy += 48) {
+        ctx.moveTo(0, gy + 0.5);
+        ctx.lineTo(width, gy + 0.5);
+      }
       ctx.stroke();
 
-      ctx.font = `500 ${compact ? 9.5 : 10}px ${monoFont}`;
-      ctx.textBaseline = "middle";
-      ctx.textAlign = "left";
-      ctx.fillStyle = `rgba(161, 166, 179, ${(0.9 * alpha).toFixed(3)})`;
-      ctx.fillText("ELAPSED", px + 8, py + pillH / 2 + 0.5);
-
-      ctx.textAlign = "right";
-      ctx.fillStyle = isAgent
-        ? `rgba(244, 162, 110, ${alpha.toFixed(3)})`
-        : `rgba(244, 244, 246, ${alpha.toFixed(3)})`;
-      const numText = targetLabel || `${Math.round(elapsedMin)}m`;
-      ctx.fillText(numText, px + pillW - 8, py + pillH / 2 + 0.5);
-      ctx.restore();
-    };
-
-    const drawManualMode = (tSec: number, alpha: number, staticFrame: boolean) => {
-      if (alpha <= 0.01) return;
-      const compact = width < 560;
-      const padL = compact ? 12 : 18;
-      const padR = compact ? 12 : 18;
-      const labelW = compact ? 0 : 132;
+      const compact = width < 600;
+      const padL = compact ? 12 : 20;
+      const padR = compact ? 12 : 20;
+      const labelW = compact ? 0 : 156;
       const trackX = padL + labelW;
-      const trackW = Math.max(80, width - padR - trackX);
-      const topY = 44;
-      const bottomY = height - 20;
-      const rowStep = (bottomY - topY) / SWIMLANES.length;
+      const trackW = Math.max(120, width - padR - trackX);
+      const rulerY = compact ? 28 : 34;
+      const bodyTop = rulerY + (compact ? 10 : 12);
+      const bodyBot = height - (compact ? 10 : 14);
+      const rowStep = (bodyBot - bodyTop) / GANTT_TRACKS.length;
 
-      // Subtle vertical progress playhead cycling toward 120m
-      const cycleDuration = 9.5;
-      const rawPhase = staticFrame ? 0.88 : (tSec % cycleDuration) / cycleDuration;
-      // Hold briefly at 1.0 (120m) so viewers read the total clearly
-      const progress = Math.min(1, rawPhase / 0.86);
-      const elapsedMin = staticFrame ? 120 : Math.min(120, Math.round(progress * 120));
+      const xAtMin = (m: number) => trackX + (m / MAX_MINUTES) * trackW;
+      const x15 = xAtMin(15);
+      const x120 = xAtMin(120);
 
-      ctx.save();
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      ctx.font = `500 ${compact ? 9 : 10}px ${monoFont}`;
-      ctx.fillStyle = `rgba(161, 166, 179, ${(0.88 * alpha).toFixed(3)})`;
-      ctx.fillText("SEQUENTIAL HANDOFFS · 5 LANES", padL, 21);
+      // 1. Freed timeline zone highlight (15m -> 120m) in Autonomous Agent mode
+      if (blend > 0.03) {
+        ctx.save();
+        ctx.fillStyle = `rgba(200, 90, 23, ${(0.03 * blend).toFixed(3)})`;
+        ctx.fillRect(x15, rulerY, x120 - x15, bodyBot - rulerY);
 
-      // Tick scale along bottom axis
-      const ticks = [0, 30, 60, 90, 120];
-      ctx.font = `400 8.5px ${monoFont}`;
-      ctx.fillStyle = `rgba(161, 166, 179, ${(0.58 * alpha).toFixed(3)})`;
-      for (const tick of ticks) {
-        const tx = trackX + (tick / 120) * trackW;
-        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.08 * alpha).toFixed(3)})`;
+        // Very faint diagonal hatch across saved time zone
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x15, rulerY, x120 - x15, bodyBot - rulerY);
+        ctx.clip();
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.025 * blend).toFixed(3)})`;
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.moveTo(tx + 0.5, topY - 2);
-        ctx.lineTo(tx + 0.5, bottomY - 4);
+        for (let hx = x15 - (bodyBot - rulerY); hx < x120 + 20; hx += 18) {
+          ctx.moveTo(hx, bodyBot);
+          ctx.lineTo(hx + (bodyBot - rulerY), rulerY);
+        }
         ctx.stroke();
+        ctx.restore();
 
-        ctx.textAlign = tick === 0 ? "left" : tick === 120 ? "right" : "center";
-        ctx.fillText(`${tick}m`, tx, height - 10);
+        // Active 0m-15m precision zone highlight
+        ctx.fillStyle = `rgba(200, 90, 23, ${(0.1 * blend).toFixed(3)})`;
+        ctx.fillRect(trackX, rulerY, x15 - trackX, bodyBot - rulerY);
+        ctx.restore();
       }
 
-      // Draw each staggered swimlane
-      for (let i = 0; i < SWIMLANES.length; i += 1) {
-        const lane = SWIMLANES[i];
-        const rowY = topY + i * rowStep;
-        const barH = compact ? 9 : 11;
-        const barY = compact ? rowY + 13 : rowY + (rowStep - barH) / 2 - 2;
+      // 2. Calibrated top time-ruler (0m..120m with 5m minor vernier ticks)
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(trackX, rulerY + 0.5);
+      ctx.lineTo(x120, rulerY + 0.5);
+      ctx.stroke();
 
-        // Label
-        ctx.textAlign = "left";
-        ctx.textBaseline = "middle";
-        ctx.font = `400 ${compact ? 9 : 10}px ${monoFont}`;
-        ctx.fillStyle = `rgba(209, 213, 219, ${(0.84 * alpha).toFixed(3)})`;
-        if (compact) {
-          ctx.fillText(lane.label, padL, rowY + 5);
-        } else {
-          ctx.fillText(lane.label, padL, barY + barH / 2 + 0.5);
-        }
+      for (let m = 0; m <= MAX_MINUTES; m += 5) {
+        const tx = Math.round(xAtMin(m)) + 0.5;
+        const isMajor = m % 30 === 0;
+        const isMid = m === 15 || m === 45 || m === 75 || m === 105;
+        const tickH = isMajor ? 8 : isMid ? 5.5 : 3;
 
-        // Background hairline guide track
-        ctx.fillStyle = `rgba(255, 255, 255, ${(0.045 * alpha).toFixed(3)})`;
-        ctx.fillRect(trackX, barY, trackW, barH);
+        ctx.strokeStyle =
+          m === 15 && blend > 0.25
+            ? `rgba(200, 90, 23, ${(0.45 + blend * 0.5).toFixed(3)})`
+            : isMajor
+              ? "rgba(244, 244, 246, 0.5)"
+              : "rgba(255, 255, 255, 0.16)";
+        ctx.beginPath();
+        ctx.moveTo(tx, rulerY - tickH);
+        ctx.lineTo(tx, rulerY);
+        ctx.stroke();
 
-        // Idle handoff gap indicator leading into this lane
-        if (i > 0) {
-          const prevEnd = SWIMLANES[i - 1].end;
-          const gapX = trackX + prevEnd * trackW;
-          const gapW = (lane.start - prevEnd) * trackW;
-          if (gapW > 3) {
-            ctx.save();
-            ctx.setLineDash([2, 3]);
-            ctx.strokeStyle = `rgba(161, 166, 179, ${(0.32 * alpha).toFixed(3)})`;
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(gapX, barY + barH / 2);
-            ctx.lineTo(gapX + gapW, barY + barH / 2);
-            ctx.stroke();
-            ctx.restore();
-          }
-        }
-
-        // Active fragmented bar
-        const segX = trackX + lane.start * trackW;
-        const segFullW = (lane.end - lane.start) * trackW;
-        const localProgress = Math.max(
-          0,
-          Math.min(1, (progress - lane.start) / (lane.end - lane.start)),
-        );
-
-        // Outline of planned manual span
-        ctx.strokeStyle = `rgba(161, 166, 179, ${(0.28 * alpha).toFixed(3)})`;
-        ctx.lineWidth = 1;
-        ctx.strokeRect(segX + 0.5, barY + 0.5, segFullW - 1, barH - 1);
-
-        if (localProgress > 0) {
-          const fillW = segFullW * localProgress;
-          ctx.fillStyle = `rgba(156, 163, 175, ${(0.62 * alpha).toFixed(3)})`;
-          ctx.fillRect(segX, barY, fillW, barH);
-
-          // Fragmented notch breaks inside slow manual bar
-          ctx.fillStyle = `rgba(10, 11, 14, ${(0.75 * alpha).toFixed(3)})`;
-          for (let fx = segX + 14; fx < segX + fillW - 4; fx += 18) {
-            ctx.fillRect(fx, barY, 2, barH);
-          }
-        }
-
-        // Stalled rework / wait marker
-        if (lane.stallAt !== undefined && lane.stallTag && progress >= lane.stallAt - 0.01) {
-          const sx = trackX + lane.stallAt * trackW;
-          const pulse = staticFrame
-            ? 0.9
-            : 0.65 + 0.35 * Math.sin(tSec * 5.2 + i);
-          ctx.save();
-          ctx.fillStyle = `rgba(10, 11, 14, ${(0.95 * alpha).toFixed(3)})`;
-          ctx.strokeStyle = `rgba(209, 213, 219, ${(0.85 * pulse * alpha).toFixed(3)})`;
-          ctx.lineWidth = 1;
-          ctx.setLineDash([2, 2]);
+        // Major vertical hairline grid guide
+        if (isMajor) {
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.065)";
           ctx.beginPath();
-          ctx.rect(sx - 4, barY - 2, 8, barH + 4);
-          ctx.fill();
+          ctx.moveTo(tx, rulerY + 1);
+          ctx.lineTo(tx, bodyBot);
           ctx.stroke();
 
-          if (!compact || lane.stallTag === "REWORK") {
-            ctx.setLineDash([]);
-            ctx.font = `500 8px ${monoFont}`;
+          ctx.font = `500 ${compact ? 9 : 10}px ${monoFont}`;
+          ctx.fillStyle = "rgba(209, 213, 219, 0.85)";
+          ctx.textBaseline = "bottom";
+          ctx.textAlign =
+            m === 0 ? "left" : m === MAX_MINUTES ? "right" : "center";
+          ctx.fillText(`${m}m`, tx, rulerY - 10);
+        }
+      }
+
+      // Highlighted 15m vertical compression boundary in Agent mode
+      if (blend > 0.08) {
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = `rgba(200, 90, 23, ${(0.72 * blend).toFixed(3)})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(Math.round(x15) + 0.5, rulerY);
+        ctx.lineTo(Math.round(x15) + 0.5, bodyBot);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        if (!compact) {
+          ctx.font = `600 9px ${monoFont}`;
+          ctx.fillStyle = `rgba(244, 162, 110, ${blend.toFixed(3)})`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "bottom";
+          ctx.fillText("15m", x15, rulerY - 10);
+        }
+      }
+
+      // Ruler left label on desktop
+      if (!compact) {
+        ctx.font = `500 9.5px ${monoFont}`;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "bottom";
+        ctx.fillStyle = "rgba(161, 166, 179, 0.78)";
+        ctx.fillText("TRACK / 120m AXIS", padL, rulerY - 10);
+      }
+      ctx.restore();
+
+      // 3. Draw 5 calibrated horizontal Gantt tracks (smooth physical compression!)
+      const manualPlayheadPhase = staticFrame ? 0.76 : ((tSec * 0.115) % 1.0);
+      const manualPlayheadMin = staticFrame
+        ? 120
+        : Math.min(120, (manualPlayheadPhase / 0.88) * 120);
+
+      // Periodic claim-check micro-cycle on Policy Gate (Agent mode)
+      const gateCycle = staticFrame ? 0.55 : (tSec * 0.42) % 1;
+      const claimFlash = staticFrame
+        ? 0.95
+        : gateCycle > 0.18 && gateCycle < 0.72
+          ? Math.sin(((gateCycle - 0.18) / 0.54) * Math.PI)
+          : 0;
+
+      for (let i = 0; i < GANTT_TRACKS.length; i += 1) {
+        const track = GANTT_TRACKS[i];
+        const rowTop = bodyTop + i * rowStep;
+        const rowMid = rowTop + rowStep / 2;
+        const barH = compact ? 9 : 14;
+        const barY = compact ? rowTop + 16 : rowMid - barH / 2;
+
+        // Subtle horizontal row divider hairline
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.055)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, Math.round(rowTop + rowStep) + 0.5);
+        ctx.lineTo(x120, Math.round(rowTop + rowStep) + 0.5);
+        ctx.stroke();
+
+        // Track label
+        ctx.save();
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = `rgba(229, 231, 235, ${(0.88 + blend * 0.1).toFixed(3)})`;
+        ctx.font = `500 ${compact ? 9 : 10.5}px ${monoFont}`;
+        if (compact) {
+          const labelW = ctx.measureText(track.shortLabel).width;
+          ctx.fillStyle = "rgba(7, 7, 9, 0.88)";
+          ctx.fillRect(padL - 1, rowTop + 2, labelW + 4, 11);
+          ctx.fillStyle = `rgba(229, 231, 235, ${(0.9 + blend * 0.1).toFixed(3)})`;
+          ctx.fillText(track.shortLabel, padL, rowTop + 8);
+        } else {
+          ctx.fillText(track.label, padL, rowMid + 0.5);
+        }
+        ctx.restore();
+
+        // Faint full-span guide lane
+        ctx.fillStyle = "rgba(255, 255, 255, 0.025)";
+        ctx.fillRect(trackX, barY, trackW, barH);
+
+        // Idle wait gap dashed connector in Manual mode (between prev track end and this start)
+        if (i > 0 && blend < 0.92) {
+          const prevEndMin = GANTT_TRACKS[i - 1].manualEnd;
+          const gapAlpha = 1 - blend;
+          const gx1 = xAtMin(prevEndMin);
+          const gx2 = xAtMin(track.manualStart);
+          ctx.save();
+          ctx.setLineDash([2, 3]);
+          ctx.strokeStyle = `rgba(161, 166, 179, ${(0.42 * gapAlpha).toFixed(3)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(gx1, barY + barH / 2);
+          ctx.lineTo(gx2, barY + barH / 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          if (!compact) {
+            const waitMins = Math.round(track.manualStart - prevEndMin);
+            ctx.font = `400 8px ${monoFont}`;
             ctx.textAlign = "center";
             ctx.textBaseline = "bottom";
-            ctx.fillStyle = `rgba(209, 213, 219, ${(0.85 * alpha).toFixed(3)})`;
-            ctx.fillText(lane.stallTag, sx, barY - 3.5);
+            ctx.fillStyle = `rgba(161, 166, 179, ${(0.62 * gapAlpha).toFixed(3)})`;
+            ctx.fillText(`${waitMins}m wait`, (gx1 + gx2) / 2, barY - 2);
           }
           ctx.restore();
         }
-      }
 
-      // Vertical crawl playhead line
-      if (progress < 1 || staticFrame) {
-        const px = trackX + progress * trackW;
-        ctx.save();
-        ctx.setLineDash([3, 3]);
-        ctx.strokeStyle = `rgba(229, 231, 235, ${(0.45 * alpha).toFixed(3)})`;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(px + 0.5, topY - 4);
-        ctx.lineTo(px + 0.5, bottomY - 4);
-        ctx.stroke();
-        ctx.restore();
-      }
+        // Interpolated physical bar position & width
+        const startMin =
+          track.manualStart + (track.agentStart - track.manualStart) * blend;
+        const endMin =
+          track.manualEnd + (track.agentEnd - track.manualEnd) * blend;
+        const bx = xAtMin(startMin);
+        const bw = Math.max(4, xAtMin(endMin) - bx);
 
-      ctx.restore();
-      drawTimerPill(elapsedMin, `${elapsedMin}m`, false, alpha);
-    };
+        if (track.isLaunch && blend > 0.35) {
+          // Bottom track splits into synchronized GOOGLE + META status bars in Agent mode
+          const splitH = Math.max(3, (barH - 2) / 2);
+          const pulse = staticFrame
+            ? 0.92
+            : 0.72 + 0.28 * Math.sin(tSec * 4.5);
 
-    const drawAgentMode = (
-      tSec: number,
-      modeElapsedSec: number,
-      alpha: number,
-      staticFrame: boolean,
-    ) => {
-      if (alpha <= 0.01) return;
-      const compact = width < 560;
-      const midY = Math.round(height * 0.54);
-      const topLaneY = midY - (compact ? 38 : 44);
-      const botLaneY = midY + (compact ? 38 : 44);
+          // Base neutral shadow during morph
+          if (blend < 0.95) {
+            ctx.fillStyle = `rgba(156, 163, 175, ${(0.55 * (1 - blend)).toFixed(3)})`;
+            ctx.fillRect(bx, barY, bw, barH);
+          }
 
-      // Horizontal anchor positions scaled cleanly across 390px, 1024px, and 1440px
-      const padL = compact ? 10 : 20;
-      const padR = compact ? 10 : 20;
-      const usableW = Math.max(260, width - padL - padR);
+          // Top sub-bar: GOOGLE
+          ctx.fillStyle = `rgba(200, 90, 23, ${(blend * pulse).toFixed(3)})`;
+          ctx.fillRect(bx, barY, bw, splitH);
+          // Bottom sub-bar: META
+          ctx.fillStyle = `rgba(244, 162, 110, ${(blend * (0.78 + 0.22 * pulse)).toFixed(3)})`;
+          ctx.fillRect(bx, barY + splitH + 2, bw, splitH);
 
-      const onboardW = compact ? 54 : 108;
-      const onboardH = compact ? 34 : 40;
-      const onboardX = padL;
-      const onboardY = midY - onboardH / 2;
+          // Crisp inline status tag right of 15m line
+          ctx.save();
+          const tagX = x15 + (compact ? 8 : 14);
+          ctx.font = `600 ${compact ? 8 : 9}px ${monoFont}`;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = `rgba(200, 90, 23, ${blend.toFixed(3)})`;
+          ctx.fillRect(tagX, barY + 1, 4, splitH - 1);
+          ctx.fillStyle = `rgba(244, 162, 110, ${blend.toFixed(3)})`;
+          ctx.fillRect(tagX, barY + splitH + 2, 4, splitH - 1);
 
-      const midW = compact ? 74 : 148;
-      const midH = compact ? 30 : 34;
-      const midX = padL + usableW * (compact ? 0.255 : 0.24);
-
-      const gateX = Math.round(padL + usableW * (compact ? 0.635 : 0.6));
-      const gateW = 6;
-      const gateTop = topLaneY - (compact ? 24 : 28);
-      const gateBot = botLaneY + (compact ? 24 : 28);
-
-      const launchW = compact ? 80 : 138;
-      const launchH = compact ? 28 : 32;
-      const launchX = width - padR - launchW;
-
-      ctx.save();
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      ctx.font = `500 ${compact ? 9 : 10}px ${monoFont}`;
-      ctx.fillStyle = `rgba(244, 162, 110, ${(0.92 * alpha).toFixed(3)})`;
-      ctx.fillText(
-        compact ? "PARALLEL AGENT FLOW" : "PARALLEL EXECUTION · VERIFIED LAUNCH",
-        padL,
-        21,
-      );
-
-      // Subtle copper progress timer settling from 0m to 15m quickly
-      const settledMin = staticFrame
-        ? 15
-        : Math.min(15, Math.max(1, Math.round(15 * (1 - Math.exp(-2.2 * modeElapsedSec)))));
-
-      // Connector paths: Onboarding -> parallel middle tracks
-      const onOutX = onboardX + onboardW;
-      const midInX = midX;
-      const midOutX = midX + midW;
-      const gateInX = gateX;
-      const gateOutX = gateX + gateW;
-      const launchInX = launchX;
-
-      ctx.strokeStyle = `rgba(200, 90, 23, ${(0.68 * alpha).toFixed(3)})`;
-      ctx.lineWidth = 1.4;
-
-      // Top & bottom fork curves
-      const forkCtrl = (onOutX + midInX) / 2;
-      ctx.beginPath();
-      ctx.moveTo(onOutX, midY);
-      ctx.bezierCurveTo(forkCtrl, midY, forkCtrl, topLaneY, midInX, topLaneY);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(onOutX, midY);
-      ctx.bezierCurveTo(forkCtrl, midY, forkCtrl, botLaneY, midInX, botLaneY);
-      ctx.stroke();
-
-      // Parallel middle tracks -> Policy Gate
-      ctx.beginPath();
-      ctx.moveTo(midOutX, topLaneY);
-      ctx.lineTo(gateInX, topLaneY);
-      ctx.moveTo(midOutX, botLaneY);
-      ctx.lineTo(gateInX, botLaneY);
-      ctx.stroke();
-
-      // Policy Gate -> Google Ads & Meta Ads launch tracks
-      ctx.beginPath();
-      ctx.moveTo(gateOutX, topLaneY);
-      ctx.lineTo(launchInX, topLaneY);
-      ctx.moveTo(gateOutX, botLaneY);
-      ctx.lineTo(launchInX, botLaneY);
-      ctx.stroke();
-
-      // Continuous sweeping burnt-copper pulse across the entire flow
-      const sweepPhase = staticFrame ? 0.55 : (tSec * 0.42) % 1;
-      const onboardHighlight = staticFrame
-        ? 0.45
-        : Math.max(0, 1 - Math.abs(sweepPhase - 0.1) * 6);
-      const midHighlight = staticFrame
-        ? 0.65
-        : Math.max(0, 1 - Math.abs(sweepPhase - 0.36) * 5.2);
-      const launchHighlight = staticFrame
-        ? 0.75
-        : Math.max(0, 1 - Math.abs(sweepPhase - 0.86) * 5.2);
-
-      // Draw sweep pulse dots on fork curves
-      if (!staticFrame && sweepPhase < 0.28) {
-        const ft = Math.min(1, sweepPhase / 0.28);
-        const [tx, ty] = drawCubicPoint(
-          onOutX,
-          midY,
-          forkCtrl,
-          midY,
-          forkCtrl,
-          topLaneY,
-          midInX,
-          topLaneY,
-          ft,
-        );
-        const [bx, by] = drawCubicPoint(
-          onOutX,
-          midY,
-          forkCtrl,
-          midY,
-          forkCtrl,
-          botLaneY,
-          midInX,
-          botLaneY,
-          ft,
-        );
-        ctx.fillStyle = `rgba(244, 162, 110, ${alpha.toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(tx, ty, 2.6, 0, Math.PI * 2);
-        ctx.arc(bx, by, 2.6, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Draw vertical Policy & Hallucination Gate column
-      const gateGlow = staticFrame
-        ? 0.65
-        : 0.5 + 0.5 * Math.sin(tSec * 3.1);
-      ctx.fillStyle = `rgba(200, 90, 23, ${((0.18 + gateGlow * 0.16) * alpha).toFixed(3)})`;
-      ctx.fillRect(gateX - 5, gateTop, gateW + 10, gateBot - gateTop);
-
-      ctx.fillStyle = `rgba(200, 90, 23, ${(0.95 * alpha).toFixed(3)})`;
-      ctx.fillRect(gateX, gateTop, gateW, gateBot - gateTop);
-
-      ctx.strokeStyle = `rgba(244, 244, 246, ${(0.38 * alpha).toFixed(3)})`;
-      ctx.lineWidth = 1;
-      ctx.strokeRect(gateX + 0.5, gateTop + 0.5, gateW - 1, gateBot - gateTop - 1);
-
-      // Gate header & footer labels
-      ctx.font = `600 ${compact ? 7.8 : 9}px ${monoFont}`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "bottom";
-      ctx.fillStyle = `rgba(244, 162, 110, ${alpha.toFixed(3)})`;
-      ctx.fillText(
-        compact ? "POLICY GATE" : "POLICY & HALLUCINATION GATE",
-        gateX + gateW / 2,
-        gateTop - 5,
-      );
-
-      // Draw candidate ad packets traveling into the gate
-      for (const pkt of AD_PACKETS) {
-        const yBase = pkt.lane === 0 ? topLaneY : botLaneY;
-        const p = staticFrame
-          ? pkt.blocked
-            ? 0.68
-            : pkt.offset === 0.0
-              ? 0.84
-              : pkt.offset === 0.22
-                ? 0.72
-                : 0.34
-          : (tSec * 0.34 + pkt.offset) % 1;
-
-        const travelStart = midOutX + 2;
-        const gateContact = gateInX - 4;
-        const travelEnd = launchInX - 2;
-
-        if (!pkt.blocked) {
-          // Valid packet: flows smoothly into gate and straight out to Google/Meta Ads
-          const splitRatio = (gateContact - travelStart) / (travelEnd - travelStart);
-          const px = travelStart + p * (travelEnd - travelStart);
-          ctx.fillStyle =
-            p > splitRatio
-              ? `rgba(244, 244, 246, ${alpha.toFixed(3)})`
-              : `rgba(244, 162, 110, ${alpha.toFixed(3)})`;
-          ctx.strokeStyle = `rgba(200, 90, 23, ${alpha.toFixed(3)})`;
-          ctx.lineWidth = 1.1;
-          drawRoundedRect(ctx, px - 4, yBase - 3.5, 8, 7, 1.5);
-          ctx.fill();
-          ctx.stroke();
+          ctx.fillStyle = `rgba(244, 244, 246, ${blend.toFixed(3)})`;
+          ctx.fillText(
+            compact ? "GOOGLE · META LIVE" : "GOOGLE  +  META  SYNCED LIVE",
+            tagX + 9,
+            barY + barH / 2 + 0.5,
+          );
+          ctx.restore();
         } else {
-          // Non-compliant / hallucinated packet: approaches gate, deflects downward, tagged BLOCKED
-          const contactT = 0.45;
-          if (p <= contactT) {
-            const localT = p / contactT;
-            const px = travelStart + localT * (gateContact - travelStart);
-            const py = yBase + 11;
+          // Standard Gantt bar interpolating from muted gray (Manual) to burnt copper (Agent)
+          const r = Math.round(140 + (200 - 140) * blend);
+          const g = Math.round(146 + (90 - 146) * blend);
+          const b = Math.round(158 + (23 - 158) * blend);
+          const barAlpha = 0.72 + blend * 0.23;
+
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${barAlpha.toFixed(3)})`;
+          drawRoundedRect(ctx, bx, barY, bw, barH, 1.5);
+          ctx.fill();
+
+          // Crisp right-edge tick cap
+          ctx.fillStyle =
+            blend > 0.4
+              ? `rgba(244, 162, 110, ${(blend * 0.95).toFixed(3)})`
+              : "rgba(229, 231, 235, 0.55)";
+          ctx.fillRect(bx + bw - 2, barY, 2, barH);
+
+          // Tiny duration readout inside wide manual bars
+          if (blend < 0.45 && bw > 36) {
+            const dur = Math.round(track.manualEnd - track.manualStart);
             ctx.save();
-            ctx.fillStyle = `rgba(10, 11, 14, ${(0.95 * alpha).toFixed(3)})`;
-            ctx.strokeStyle = `rgba(244, 162, 110, ${alpha.toFixed(3)})`;
-            ctx.lineWidth = 1.1;
-            ctx.setLineDash([2, 2]);
-            drawRoundedRect(ctx, px - 4.5, py - 4, 9, 8, 1.5);
-            ctx.fill();
-            ctx.stroke();
+            ctx.font = `500 ${compact ? 7.8 : 8.5}px ${monoFont}`;
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = `rgba(7, 7, 9, ${(0.88 * (1 - blend)).toFixed(3)})`;
+            ctx.fillText(`${dur}m`, bx + 5, barY + barH / 2 + 0.5);
             ctx.restore();
-          } else {
-            const deflectT = Math.min(1, (p - contactT) / (1 - contactT));
-            const easeOut = 1 - Math.pow(1 - deflectT, 2.1);
-            const fade = staticFrame ? 1 : Math.max(0, 1 - deflectT * 1.15);
-            const px = gateContact - easeOut * (compact ? 22 : 34);
-            const py = yBase + 11 + easeOut * (compact ? 26 : 30);
+          }
 
-            if (fade > 0.04) {
-              ctx.save();
-              ctx.translate(px, py);
-              ctx.rotate(-0.45 * easeOut);
-              ctx.fillStyle = `rgba(10, 11, 14, ${(0.95 * fade * alpha).toFixed(3)})`;
-              ctx.strokeStyle = `rgba(244, 162, 110, ${(fade * alpha).toFixed(3)})`;
-              ctx.lineWidth = 1.1;
-              ctx.setLineDash([2, 2]);
-              drawRoundedRect(ctx, -4.5, -4, 9, 8, 1.5);
-              ctx.fill();
-              ctx.stroke();
-              // Small X slash inside deflected packet
-              ctx.setLineDash([]);
-              ctx.beginPath();
-              ctx.moveTo(-2, -2);
-              ctx.lineTo(2, 2);
-              ctx.moveTo(2, -2);
-              ctx.lineTo(-2, 2);
-              ctx.stroke();
-              ctx.restore();
+          // Policy Gate micro-indicator: unverified claim flashes red/dropped while verified copy turns copper
+          if (track.isPolicyGate && blend > 0.45) {
+            const badgeX = x15 + (compact ? 8 : 14);
+            const dropYOffset = staticFrame
+              ? 0
+              : Math.max(0, (gateCycle - 0.45) * 14);
+            const showRed = claimFlash > 0.12;
 
-              // Crisp BLOCKED micro-tag
-              ctx.save();
-              ctx.font = `600 ${compact ? 7.5 : 8.5}px ${monoFont}`;
-              const tagW = compact ? 42 : 48;
-              const tagH = 14;
-              const tagX = gateContact - tagW - (compact ? 6 : 18);
-              const tagY = midY - tagH / 2 + (compact ? 1 : 2);
-              ctx.fillStyle = `rgba(10, 11, 14, ${(0.94 * fade * alpha).toFixed(3)})`;
-              ctx.strokeStyle = `rgba(200, 90, 23, ${(0.88 * fade * alpha).toFixed(3)})`;
+            ctx.save();
+            if (showRed) {
+              ctx.globalAlpha = blend * Math.min(1, claimFlash * 1.15);
+              ctx.fillStyle = "rgba(127, 29, 29, 0.42)";
+              ctx.strokeStyle = "rgba(239, 68, 68, 0.92)";
               ctx.lineWidth = 1;
-              drawRoundedRect(ctx, tagX, tagY, tagW, tagH, 1.5);
+              const pillW = compact ? 104 : 138;
+              const pillH = compact ? 13 : 16;
+              drawRoundedRect(
+                ctx,
+                badgeX,
+                barY + barH / 2 - pillH / 2 + dropYOffset * 0.45,
+                pillW,
+                pillH,
+                1.5,
+              );
               ctx.fill();
               ctx.stroke();
-              ctx.textAlign = "center";
+
+              ctx.font = `600 ${compact ? 7.4 : 8.2}px ${monoFont}`;
+              ctx.textAlign = "left";
               ctx.textBaseline = "middle";
-              ctx.fillStyle = `rgba(244, 162, 110, ${(fade * alpha).toFixed(3)})`;
-              ctx.fillText("BLOCKED", tagX + tagW / 2, tagY + tagH / 2 + 0.5);
-              ctx.restore();
+              ctx.fillStyle = "rgba(252, 165, 165, 0.98)";
+              ctx.fillText(
+                compact ? "× UNVERIFIED DROPPED" : "× CLAIM BLOCKED · DROPPED",
+                badgeX + 6,
+                barY + barH / 2 + dropYOffset * 0.45 + 0.5,
+              );
+            } else {
+              ctx.globalAlpha = blend;
+              ctx.font = `500 ${compact ? 7.8 : 8.5}px ${monoFont}`;
+              ctx.textAlign = "left";
+              ctx.textBaseline = "middle";
+              ctx.fillStyle = "rgba(244, 162, 110, 0.9)";
+              ctx.fillText(
+                "✓ VERIFIED COPY PASSED",
+                badgeX,
+                barY + barH / 2 + 0.5,
+              );
             }
+            ctx.restore();
           }
         }
       }
 
-      // Draw crisp architectural stage boxes
-      drawNodeBox(
-        ctx,
-        onboardX,
-        onboardY,
-        onboardW,
-        onboardH,
-        compact ? "Onboard" : "Onboarding",
-        compact ? null : "Typed state",
-        monoFont,
-        alpha,
-        onboardHighlight,
-        compact,
-      );
-
-      drawNodeBox(
-        ctx,
-        midX,
-        topLaneY - midH / 2,
-        midW,
-        midH,
-        compact ? "Competitors" : "Competitor Research",
-        compact ? null : "Local market",
-        monoFont,
-        alpha,
-        midHighlight,
-        compact,
-      );
-
-      drawNodeBox(
-        ctx,
-        midX,
-        botLaneY - midH / 2,
-        midW,
-        midH,
-        compact ? "Ad & Budget" : "Ad/Budget Tuning",
-        compact ? null : "Copy & bids",
-        monoFont,
-        alpha,
-        midHighlight,
-        compact,
-      );
-
-      // Live launch target tracks: GOOGLE ADS & META ADS
-      const drawLaunchTrack = (ly: number, label: string, sub: string) => {
+      // 4. Slow vertical playhead creeping across 0m..120m in Manual mode
+      if (blend < 0.7) {
+        const alpha = 1 - blend;
+        const px = Math.round(xAtMin(manualPlayheadMin)) + 0.5;
         ctx.save();
-        ctx.fillStyle = `rgba(17, 18, 22, ${(0.95 * alpha).toFixed(3)})`;
-        ctx.strokeStyle = `rgba(200, 90, 23, ${((0.45 + 0.45 * launchHighlight) * alpha).toFixed(3)})`;
-        ctx.lineWidth = 1.1;
-        drawRoundedRect(ctx, launchX, ly - launchH / 2, launchW, launchH, 2);
-        ctx.fill();
+        ctx.strokeStyle = `rgba(229, 231, 235, ${(0.72 * alpha).toFixed(3)})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(px, rulerY - 2);
+        ctx.lineTo(px, bodyBot);
         ctx.stroke();
 
-        // Live copper dot indicator
-        const dotPulse = staticFrame ? 1 : 0.6 + 0.4 * Math.sin(tSec * 4.2);
-        ctx.fillStyle = `rgba(200, 90, 23, ${(dotPulse * alpha).toFixed(3)})`;
+        // Tiny triangular playhead caret on ruler
+        ctx.fillStyle = `rgba(244, 244, 246, ${(0.92 * alpha).toFixed(3)})`;
         ctx.beginPath();
-        ctx.arc(launchX + 10, ly, 2.8, 0, Math.PI * 2);
+        ctx.moveTo(px - 4, rulerY - 6);
+        ctx.lineTo(px + 4, rulerY - 6);
+        ctx.lineTo(px, rulerY);
+        ctx.closePath();
         ctx.fill();
 
-        ctx.textAlign = "left";
+        // Compact elapsed readout badge attached near playhead
+        const readText = `${Math.round(manualPlayheadMin)}m`;
+        const bw = 34;
+        const bx = px + 6 + bw > x120 ? px - bw - 6 : px + 6;
+        ctx.fillStyle = `rgba(14, 15, 19, ${(0.92 * alpha).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.28 * alpha).toFixed(3)})`;
+        ctx.lineWidth = 1;
+        drawRoundedRect(ctx, bx, bodyTop - 2, bw, 15, 1.5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.font = `600 8.5px ${monoFont}`;
+        ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillStyle = `rgba(244, 244, 246, ${alpha.toFixed(3)})`;
-        ctx.font = `600 ${compact ? 8.8 : 9.8}px ${monoFont}`;
-        ctx.fillText(label, launchX + 18, compact ? ly + 0.5 : ly - 5);
-
-        if (!compact) {
-          ctx.fillStyle = `rgba(161, 166, 179, ${(0.9 * alpha).toFixed(3)})`;
-          ctx.font = `400 8.5px ${monoFont}`;
-          ctx.fillText(sub, launchX + 18, ly + 6.5);
-        }
+        ctx.fillText(readText, bx + bw / 2, bodyTop + 6);
         ctx.restore();
-      };
+      }
 
-      drawLaunchTrack(topLaneY, "GOOGLE ADS", "Live sync");
-      drawLaunchTrack(botLaneY, "META ADS", "Live sync");
+      // 5. Freed-time dimension bracket & readout in Autonomous mode
+      if (blend > 0.25) {
+        ctx.save();
+        ctx.globalAlpha = blend;
 
-      ctx.restore();
-      drawTimerPill(settledMin, `${settledMin}m`, true, alpha);
-    };
+        // Top dimension bracket spanning 15m -> 120m
+        const bracketY = bodyTop + (compact ? 22 : 16);
+        const brLeft = x15 + 6;
+        const brRight = x120 - 4;
 
-    const draw = (tSec: number, modeElapsedSec: number, staticFrame: boolean) => {
-      ctx.clearRect(0, 0, width, height);
-      drawInstrumentGrid(ctx, width, height);
+        ctx.strokeStyle = "rgba(244, 162, 110, 0.45)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(brLeft, bracketY + 4);
+        ctx.lineTo(brLeft, bracketY);
+        ctx.lineTo(brRight, bracketY);
+        ctx.lineTo(brRight, bracketY + 4);
+        ctx.stroke();
 
-      drawManualMode(tSec, 1 - blend, staticFrame);
-      drawAgentMode(tSec, modeElapsedSec, blend, staticFrame);
+        // Centered "105m SAVED" label interrupting the bracket line
+        const savedLabel = "105m SAVED";
+        ctx.font = `600 ${compact ? 8.5 : 10}px ${monoFont}`;
+        const savedW = ctx.measureText(savedLabel).width + 12;
+        const savedCx = (brLeft + brRight) / 2;
+        ctx.fillStyle = "#070709";
+        ctx.fillRect(savedCx - savedW / 2, bracketY - 6, savedW, 12);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#F4A26E";
+        ctx.fillText(savedLabel, savedCx, bracketY + 0.5);
+
+        // Crisp right-side metric readout block inside freed space
+        if (compact) {
+          const boxW = 128;
+          const boxH = 34;
+          const rx = x120 - boxW - 2;
+          const ry = bodyTop + 56;
+          ctx.fillStyle = "rgba(10, 11, 14, 0.9)";
+          ctx.strokeStyle = "rgba(200, 90, 23, 0.5)";
+          ctx.lineWidth = 1;
+          drawRoundedRect(ctx, rx, ry, boxW, boxH, 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = `600 9.5px ${monoFont}`;
+          ctx.fillStyle = "#F4A26E";
+          ctx.fillText("15m ACTIVE", rx + boxW / 2, ry + 11.5);
+          ctx.font = `500 8.5px ${monoFont}`;
+          ctx.fillStyle = "#F4F4F6";
+          ctx.fillText("-87.5% SETUP TIME", rx + boxW / 2, ry + 23.5);
+        } else {
+          const boxW = Math.min(256, Math.max(198, (x120 - x15) * 0.44));
+          const boxH = 54;
+          const rx = x120 - boxW - 10;
+          const ry = bodyTop + (bodyBot - bodyTop) * 0.34 - boxH / 2 + 10;
+
+          ctx.fillStyle = "rgba(10, 11, 14, 0.92)";
+          ctx.strokeStyle = "rgba(200, 90, 23, 0.5)";
+          ctx.lineWidth = 1;
+          drawRoundedRect(ctx, rx, ry, boxW, boxH, 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Left copper registration accent bar
+          ctx.fillStyle = "#C85A17";
+          ctx.fillRect(rx, ry, 3, boxH);
+
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.font = `600 11.5px ${monoFont}`;
+          ctx.fillStyle = "#F4A26E";
+          ctx.fillText("15m ACTIVE · -87.5% SETUP TIME", rx + 13, ry + 20);
+
+          ctx.font = `400 9.5px ${monoFont}`;
+          ctx.fillStyle = "rgba(209, 213, 219, 0.85)";
+          ctx.fillText("8× faster on calibrated 120m axis", rx + 13, ry + 37);
+        }
+
+        ctx.restore();
+      }
     };
 
     redrawStaticRef.current = (nextMode: AdsVizMode) => {
       blend = nextMode === "agent" ? 1 : 0;
-      draw(0, 10, true);
+      draw(0, true);
     };
 
     const resize = () => {
@@ -770,7 +612,6 @@ export function AdsAgentVisualizer({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       draw(
         (performance.now() - startTime) / 1000,
-        (performance.now() - modeEnteredAt) / 1000,
         Boolean(prefersReducedMotion),
       );
     };
@@ -782,17 +623,11 @@ export function AdsAgentVisualizer({
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
       const tSec = (now - startTime) / 1000;
-
-      if (modeRef.current !== prevMode) {
-        prevMode = modeRef.current;
-        modeEnteredAt = now;
-      }
-      const modeElapsedSec = (now - modeEnteredAt) / 1000;
       const targetBlend = modeRef.current === "agent" ? 1 : 0;
-      const lerp = prefersReducedMotion ? 1 : 1 - Math.exp(-5.4 * dt);
+      const lerp = prefersReducedMotion ? 1 : 1 - Math.exp(-5.0 * dt);
       blend += (targetBlend - blend) * lerp;
 
-      draw(tSec, modeElapsedSec, false);
+      draw(tSec, false);
 
       if (!prefersReducedMotion) {
         rafId = requestAnimationFrame(step);
@@ -815,7 +650,7 @@ export function AdsAgentVisualizer({
     resize();
     if (prefersReducedMotion) {
       blend = modeRef.current === "agent" ? 1 : 0;
-      draw(0, 10, true);
+      draw(0, true);
     } else {
       start();
     }
@@ -847,27 +682,27 @@ export function AdsAgentVisualizer({
   const isAgent = mode === "agent";
 
   return (
-    <div className="mt-7 overflow-hidden border border-[#E2E4E9] bg-[#0A0B0E]">
+    <div className="mt-7 overflow-hidden border border-[#E2E4E9] bg-[#070709]">
       {/* Control Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#0E0F13] px-4 py-3 sm:px-5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <p className="font-sans text-[13.5px] font-medium text-[#F4F4F6]">
-            Campaign execution pipeline
+            Campaign setup timeline
           </p>
           <span
             className="font-mono text-[12px] text-[#D1D5DB] tabular-nums"
             aria-live="polite"
           >
             {isAgent
-              ? "Parallel agent · policy gate · ~15m"
-              : "5 sequential handoffs · ~120m"}
+              ? "15m compressed · 105m saved"
+              : "0m → 120m sequential · idle waits"}
           </span>
         </div>
 
         {/* Clean 2-state segmented toggle */}
         <div
           role="group"
-          aria-label="Toggle campaign execution visualization mode"
+          aria-label="Toggle campaign timeline mode"
           className="flex w-full flex-col border border-white/15 bg-[#070709] p-0.5 sm:inline-flex sm:w-auto sm:flex-row"
         >
           {(
@@ -889,7 +724,7 @@ export function AdsAgentVisualizer({
               >
                 {active ? (
                   <motion.span
-                    layoutId={`${baseId}-ads-toggle`}
+                    layoutId={`${baseId}-ads-gantt-toggle`}
                     transition={{
                       type: "tween",
                       duration: prefersReducedMotion ? 0 : 0.24,
@@ -913,14 +748,14 @@ export function AdsAgentVisualizer({
       </div>
 
       {/* 2D Canvas Stage */}
-      <div className="relative h-[220px] w-full sm:h-[250px]">
+      <div className="relative h-[238px] w-full sm:h-[256px]">
         <canvas
           ref={canvasRef}
           role="img"
           aria-label={
             isAgent
-              ? "Autonomous ads agent flow running onboarding, parallel competitor research and ad tuning, a policy and hallucination gate blocking non-compliant packets, and synchronized Google Ads and Meta Ads launch in 15 minutes."
-              : "Manual ad setup timeline with 5 staggered sequential swimlanes across intake, competitor lookup, copy and bids, policy check, and manual upload totaling 120 minutes."
+              ? "Calibrated 120-minute Gantt ruler showing all 5 ad campaign stages physically compressed and overlapped inside the 0 to 15 minute zone, leaving 105 minutes saved (-87.5% setup time), with a dropped unverified claim on Policy Gate and synchronized Google and Meta launch bars."
+              : "Calibrated 120-minute Gantt ruler showing 5 sequential manual ad setup tracks stretching from 0 to 120 minutes with idle wait gaps between stages and a moving vertical playhead."
           }
           className="block h-full w-full font-mono"
         />
@@ -931,23 +766,39 @@ export function AdsAgentVisualizer({
         <span className="inline-flex items-center gap-1.5">
           <span
             aria-hidden="true"
-            className={`inline-block h-2 w-2 rounded-full ${
+            className={`inline-block h-2 w-3.5 rounded-[1px] ${
               isAgent ? "bg-[var(--accent-precision)]" : "bg-[#9CA3AF]"
             }`}
           />
-          <span>{isAgent ? "Verified parallel flow" : "Manual agency step"}</span>
+          <span>
+            {isAgent ? "Compressed parallel track" : "Sequential agency task"}
+          </span>
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span
             aria-hidden="true"
-            className={`inline-block h-2 w-2 border border-dashed ${
+            className={`inline-block h-2 w-2 ${
               isAgent
-                ? "border-[#F4A26E] bg-[#0A0B0E]"
-                : "border-[#D1D5DB]/70 bg-transparent"
+                ? "border border-[#EF4444] bg-[#7F1D1D]/60"
+                : "border border-dashed border-[#D1D5DB]/70"
             }`}
           />
-          <span>{isAgent ? "Blocked packet at policy gate" : "Idle handoff / rework stall"}</span>
+          <span>
+            {isAgent ? "Blocked claim dropped at gate" : "Idle handoff wait"}
+          </span>
         </span>
+        {isAgent ? (
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="inline-flex flex-col gap-[2px]"
+            >
+              <span className="block h-[3px] w-3 bg-[#C85A17]" />
+              <span className="block h-[3px] w-3 bg-[#F4A26E]" />
+            </span>
+            <span>Google & Meta launch sync</span>
+          </span>
+        ) : null}
       </div>
     </div>
   );
